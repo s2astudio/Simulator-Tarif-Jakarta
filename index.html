@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Simulator tarif Jakarta</title>
+<meta name="claude:search" content="Gim semi 3D untuk menghitung ongkos transportasi umum Jakarta dengan tarif 2 Januari 2027. Pemain memilih rute, halte naik, dan halte turun, menyusun rute dan transit sendiri, mencari rute otomatis, atau memakai contoh, lalu melihat busnya jalan dan ongkosnya dihitung, termasuk transit dan cashback. Memuat semua rute dan halte Transjakarta dari GTFS, plus MRT dan LRT, pencari rute, struk, dan rute tersimpan.">
+<meta name="description" content="Susun rute, tambah transit, dan hitung ongkos Transjakarta, MRT, dan LRT Jakarta dengan tarif 2 Januari 2027.">
+<meta property="og:title" content="Simulator tarif Jakarta">
+<meta property="og:description" content="Susun rute, tambah transit, dan hitung ongkosmu.">
+<meta name="theme-color" content="#1b1b3a">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://s2astudio.github.io/Simulator-Tarif-Jakarta/">
+<meta property="og:image" content="https://s2astudio.github.io/Simulator-Tarif-Jakarta/pratinjau.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root{--ink:#1b1b3a;--bg:#fffdf3;--soft:#d9f1fb;--line:#1b1b3a;--mute:#43456a;--top:#d92b22;--acc:#ffd21f;--sky:#3aa6e0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color-scheme:light;background:var(--sky);color:var(--ink);font:600 17px/1.45 Nunito,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,p,ol,ul{margin:0}h1,h2,.big{font-family:"Baloo 2",Nunito,sans-serif}h2{font-size:25px;line-height:1.2}h3{font-size:20px}
+button,input,select{font:inherit;color:inherit;min-height:46px;border-radius:14px;border:2px solid var(--ink)}
+.box{border-radius:22px;border:3px solid var(--ink);box-shadow:0 8px 0 var(--ink)}
+button{background:linear-gradient(#fff,#eef3f8);padding:8px 16px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}button:disabled{opacity:.5;cursor:default;transform:none}
+input,select{width:100%;background:#fff;padding:6px 12px;box-shadow:inset 0 3px 0 #0001}
+:focus-visible{outline:4px solid var(--acc);outline-offset:4px}
+label,.lb,small,p.m,small.m{display:block;font-size:15px;color:var(--mute);font-weight:400}
+.go{background:linear-gradient(#ee4a40,#c9231b);color:#fff}img.px,canvas{image-rendering:pixelated}
+.w{max-width:820px;margin:auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body class="load">
+<style>
+#hud{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff}
+#ht{background:linear-gradient(#ffe25e,#ffc400);color:var(--ink);box-shadow:0 4px 0 #a87700;border-color:#a87700;white-space:nowrap}#hud .w{align-items:center;display:flex;justify-content:space-between;gap:10px;padding-top:8px;padding-bottom:8px}
+#hud span{display:block;font-size:14px;line-height:1.1}#hud b{font-family:"Baloo 2",Nunito,sans-serif;font-size:22px;color:var(--acc);font-weight:800;line-height:1.1;white-space:nowrap}
+#scene{position:relative}#cv,#c3{display:block;width:100%;height:290px;background:#4fc0f0}#c3{position:absolute;inset:0}
+h1{position:absolute;top:14px;left:0;right:0;text-align:center;white-space:nowrap;font-size:clamp(23px,6.4vw,36px);line-height:1.1;color:#fff;font-weight:800;pointer-events:none;text-shadow:0 4px 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),2px 0 0 var(--ink),0 2px 0 var(--ink)}
+#mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}#mode button{padding:6px}#mode [aria-pressed=true]{background:var(--acc)}@media(min-width:620px){#mode{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#paper{background:#fff;padding:22px 18px 30px;--z:12px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%}#paper h3{margin:24px 0 4px}#paper #map{margin-top:18px}
+.lg{border:3px solid var(--ink);border-left:12px solid var(--c);border-radius:18px;padding:12px;background:#fff}.lg .top{display:flex;gap:10px;align-items:flex-start}.lg .top>div{flex:1}.lg .top b{display:block;line-height:1.25}
+.via{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 0 18px;padding:12px 0 14px 16px;border-left:8px dotted var(--ink)}.via p{flex:1 1 100%}.via button{background:linear-gradient(#ffe25e,#ffc400)}
+.warn{color:#a81d16;font-weight:800}
+#snd{position:absolute;right:12px;bottom:14px;min-height:44px;padding:4px 12px;font-size:15px}
+#board{background:#191919;color:#ffd34d;font-weight:800;text-align:center;padding:9px 14px;min-height:44px;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);font-size:18px}
+</style>
+<div id="hud"><div class="w"><div><span>Ongkos</span><b id="total2">Rp0</b></div><div><span>Jam</span><b id="jam">07.00</b></div><button id="ht" disabled>+ Transit</button></div></div>
+<div id="scene"><canvas id="cv" role="img" aria-label="Kendaraan melintas di Jakarta"></canvas><h1>Simulator tarif Jakarta</h1><button id="snd" aria-pressed="true">Suara nyala</button></div>
+<p id="board" role="status">Memuat rute dan halte…</p>
+<style>
+.pane{padding-top:22px;padding-bottom:12px}#resi,#play{scroll-margin-top:62px}.load .pane,.load #nav{visibility:hidden}
+.box{background:var(--bg);padding:16px}.box+.box{margin-top:24px}
+#say{font-size:22px;font-weight:800;line-height:1.25}
+#steps{display:flex;gap:10px;list-style:none;padding:0;margin:0 0 12px}#steps li{flex:1;text-align:center;background:var(--soft);padding:5px;font-weight:800;border-radius:10px}#steps .on{background:var(--acc)}#steps .ok{background:#4cc268}
+#game{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.chips{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 9px}.chips button{flex:none}.chips [aria-pressed=true],#pc [aria-pressed=true]{background:var(--acc)}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;padding:2px 2px 8px}
+.card{display:flex;align-items:center;gap:12px;text-align:left;padding:10px;line-height:1.2}.card>span{flex:1}.card b{display:block;margin-top:5px}.card img{width:104px;flex:none;object-fit:contain}
+.card:hover img{animation:hop .5s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-5px)}}
+.more{justify-content:center}
+.bd{display:inline-block;padding:1px 9px;font-weight:800;border-radius:7px;box-shadow:0 0 0 2px var(--ink);line-height:1.25}
+.now{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.now span{flex:1 1 140px}.now img{width:96px}
+#track{list-style:none;padding:6px 4px;max-height:min(56vh,460px);overflow-y:auto;background:var(--soft);border:3px solid var(--ink);border-radius:18px}
+#track li{position:relative}#track li::before{content:"";position:absolute;left:19px;top:0;bottom:0;width:10px;background:#8a93ad}#track li:first-child::before{top:50%}#track li:last-child::before{bottom:50%}
+#track .mid::before{background:var(--c)}#track .a::before{background:linear-gradient(#8a93ad 50%,var(--c) 50%)}#track .b::before{background:linear-gradient(var(--c) 50%,#8a93ad 50%)}
+#track button{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;box-shadow:none;padding:6px 10px;line-height:1.2;font-weight:700}
+#track i{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),inset 0 -5px 0 #0002}#track button:hover:not(:disabled) i,#track .mid i{background:var(--acc)}#track .a i{background:#4cc268}#track .b i{background:var(--top)}
+#track .a button,#track .b button{font-size:19px;font-weight:800}
+#gobox:not(:empty){position:sticky;bottom:72px;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:12px;z-index:2}#play{scroll-margin-top:62px}
+.depart{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}.depart p{flex:1 1 200px}.depart .go,.pay b{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800}.depart .go{font-size:22px;padding:8px 22px;font-weight:800}.big1{font-size:20px;flex:1 1 100%;min-height:56px}
+.pay{background:var(--acc);padding:16px;border:3px solid var(--ink);border-radius:18px;animation:pop .3s}@keyframes pop{from{transform:scale(.6)}}.pay b{display:block;font-size:clamp(40px,11vw,54px);line-height:1.05}
+.act{display:flex;flex-wrap:wrap;gap:14px;margin-top:4px;padding:3px}
+#map{display:flex;overflow-x:auto;padding-bottom:6px}.st{flex:1 0 118px;position:relative;padding:32px 10px 0 0;font-size:15px;line-height:1.2}.st::before{content:"";position:absolute;top:8px;left:0;right:0;height:8px;background:var(--c);box-shadow:0 0 0 2px var(--ink)}.st:last-child{flex:0 0 110px}.st:last-child::before{display:none}.st i{position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;box-shadow:0 0 0 3px var(--ink)}.st b{display:block}
+</style>
+
+<style>
+.od{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;margin:14px 0;align-items:end}.od>div{display:grid;gap:12px}
+.sel{display:flex;align-items:center;gap:10px;width:100%;text-align:left;line-height:1.2;overflow-wrap:anywhere}.g .sel{height:calc(100% - 23px)}
+#pre h3{margin:18px 0 10px}.exg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));padding-bottom:6px}.exg button{text-align:left;padding:12px;font-weight:600}.exg .ot b{font-size:18px;line-height:1.2}.exg em{font-style:normal;font-weight:800;font-size:18px;white-space:nowrap;color:var(--top)}
+#res{display:grid;gap:16px;margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));padding:3px}
+.opt{text-align:left;padding:12px;font-weight:400}.ot{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ot b{font-size:26px}.ob{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.ob i{font-style:normal}.best{display:inline-block;background:var(--acc);padding:1px 9px;border-radius:7px;font-size:15px;font-weight:600;margin-top:6px}
+.leg{border:3px solid var(--ink);border-top:12px solid var(--c);border-radius:18px;padding:14px;background:#fff}.leg header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin-top:14px}.tr{margin-left:22px;border-left:8px dotted var(--ink);padding:0 0 14px 16px}
+.first{max-width:240px;margin:14px 0 20px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+#total{font-size:clamp(44px,13vw,64px);line-height:1.1;font-weight:800}#taps{list-style:none;padding:0;margin-top:12px}#taps li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:2px solid #1b1b3a26}
+.win{border-radius:14px;background:var(--soft);padding:12px;margin-top:12px}.win div,.row{display:flex;justify-content:space-between;gap:12px}.win b,.row b{white-space:nowrap}.row{padding:10px 0;border-bottom:2px solid #1b1b3a26;align-items:center}.row>span{flex:1}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:100%;height:100%;max-height:100%;margin:0 auto}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000a}
+.ph{padding:16px 18px 10px;border-bottom:3px solid var(--ink)}.ph>div:first-child{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px}#pc{display:flex;gap:12px;overflow-x:auto;padding:10px 4px}#pc button{flex:none}
+#pl{overflow-y:auto;flex:1}#pl button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;box-shadow:none;border:0;border-radius:0;background:none;font-weight:600;border-bottom:2px solid #1b1b3a26;padding:10px 18px}
+.rules ul{padding-left:22px;margin-top:12px}.rules li{margin-bottom:8px}
+#nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--ink);display:flex;justify-content:center;gap:6px;padding:8px 8px max(8px,env(safe-area-inset-bottom,0px))}
+#nav button{flex:1 1 0;max-width:220px;padding:6px 2px;box-shadow:none;background:#34356a;color:#fff;min-height:50px;border-color:#5a5ba0;font-size:16px}#nav [aria-current=true]{background:var(--acc);color:var(--ink)}
+</style>
+<section class="pane w" data-pane="cari" id="play"><div id="mode"><button data-m="susun">Susun sendiri</button><button data-m="auto">Carikan rute</button><button data-m="contoh">Contoh</button><button data-m="simpan">Tersimpan</button></div>
+<div data-mode="susun"><div class="box"><ol id="steps"></ol><p id="say" aria-live="polite"></p><div id="game"></div></div>
+<div class="box" id="plan"><h2>Perjalananmu</h2><div class="first"><label for="start">Jam tap in pertama</label><input type="time" id="start"></div><div id="legs"></div><div class="act" style="margin-top:16px"><button id="rev">Balik arah</button><button id="undo">Urungkan</button><button id="save">Simpan</button></div><p class="m" id="lm" role="status" style="margin-top:8px"></p></div></div>
+<div data-mode="auto" hidden><div class="box"><h2>Carikan rute</h2><div class="od"><div><div><span class="lb">Dari</span><button class="sel" id="from"></button></div><div><span class="lb">Ke</span><button class="sel" id="to"></button></div></div><button id="swap" aria-label="Tukar asal dan tujuan">⇅</button></div>
+<div class="act"><button class="go" id="go">Cari rute</button></div><p class="m" id="msg" role="status" style="margin-top:10px">Pilih asal dan tujuan. Hasilnya masih bisa kamu ubah dan tambah transit sendiri.</p><div id="res"></div></div></div>
+<div data-mode="contoh" hidden><div class="box"><h2>Contoh perjalanan</h2><p class="m" style="margin-top:4px">Ketuk satu untuk langsung melihat perjalanannya.</p><div id="pre"></div></div></div>
+<div data-mode="simpan" hidden><div class="box"><h2>Perjalanan tersimpan</h2><p class="m" id="nosave" style="margin-top:8px">Belum ada. Susun perjalanan, lalu ketuk Simpan.</p><div id="saved"></div></div></div></section>
+<section class="pane w" data-pane="struk" id="resi" hidden><p class="box" id="kosong">Belum ada perjalanan. Susun dulu di Cari, nanti rinciannya muncul di sini.</p>
+<div id="paper"><h2>Struk perjalanan</h2><div class="big" id="total"></div><p id="why"></p><div id="map" aria-label="Urutan perjalanan"></div><ul id="taps"></ul><div id="wins"></div><h3>Tarif baru dan lama</h3><div id="cmp"></div><h3>Kalau rutin pulang-pergi</h3><div id="mon"></div></div></section>
+<section class="pane w" data-pane="info" hidden><div class="box rules"><h2>Aturan yang dipakai</h2><ul>
+<li>Transjakarta Rp5.000 per 3 jam, termasuk pindah BRT, non-BRT, dan Mikrotrans.</li>
+<li>Mikrotrans saja Rp2.000. Lanjut ke Transjakarta tambah Rp3.000.</li>
+<li>Transjabodetabek Rp10.000 per 3 jam, termasuk lanjutan bus Transjakarta dan Mikrotrans.</li>
+<li>Minimal dua operator (Transjakarta, MRT, LRT Jakarta) dalam 3 jam: Rp2.500 + Rp250 per km, maksimal Rp10.000.</li>
+<li>MRT saja memakai tarif antarstasiun Rp3.000 sampai Rp14.000. LRT Jakarta saja Rp5.000.</li>
+<li>Kalau saldo yang terpotong melebihi tarif integrasi, selisihnya jadi cashback.</li>
+<li>Pakai kartu atau akun yang sama. Tap in dan tap out di halte yang sama memutus hitungan, jadi perjalanan berikutnya dihitung baru.</li>
+<li>Rute, halte, jarak, dan waktu bus berasal dari GTFS resmi Transjakarta (berkas 20 November 2026). Jarak dihitung sepanjang jalur bus. Perubahan rute setelah itu belum masuk.</li>
+<li>Jarak antarstasiun, lokasi stasiun, waktu tempuh, dan jeda kereta MRT dan LRT adalah perkiraan.</li>
+<li>Pencari rute memperkirakan waktu tunggu dari jeda bus dan tidak memeriksa jam operasi atau hari layanan.</li>
+<li>Batas 3 jam dihitung dari tap in pertama. FAQ JakLingko menyebut tap in di satu bagian dan tap out di bagian lain.</li>
+<li>Royaltrans (Rp20.000 atau Rp35.000), SH1 (Rp5.000), SH2 (Rp15.000), dan bus wisata (gratis) dihitung terpisah, dan tidak ikut di pencari rute.</li>
+<li>KRL dan LRT Jabodebek tidak termasuk.</li>
+</ul><p class="m" style="margin-top:12px">Berdasarkan aturan JakLingko dan pemberitaan Pergub 31/2026, Desember 2026. Ini bukan kalkulator resmi. Cek hasilnya di <a href="https://jaklingkoindonesia.co.id/simulasi-tarif" style="color:inherit">simulasi tarif resmi JakLingko</a>.</p></div></section>
+<nav id="nav" aria-label="Menu"><button data-t="cari">Cari</button><button data-t="struk">Struk</button><button data-t="info">Info</button></nav>
+<dialog id="pick" aria-labelledby="pt"><div class="ph"><div><h2 id="pt"></h2><button id="px">Tutup</button></div><input id="pq" type="search" autocomplete="off" aria-label="Cari"><div id="pc"></div><p class="m" id="pn"></p></div><div id="pl"></div></dialog>
+<script>
+const $=i=>document.getElementById(i),cp=o=>JSON.parse(JSON.stringify(o));
+const rp=n=>'Rp'+Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g,'.');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T=[[4,5,6,7,8,9,10,11,12,13,14,14],[4,5,6,7,7,9,9,10,11,12,13],[3,4,5,6,7,8,9,9,10,11],[3,4,5,6,7,8,8,9,10],[3,4,5,6,7,7,8,9],[3,4,5,6,6,7,8],[3,4,5,6,7,7],[3,4,4,5,6],[3,3,4,5],[3,3,4],[3,3],[3]];
+let R=[],H=[],RI={},HI={},HR=[],NB=[],V=[],st,hist=[];
+const KIND={BRT:'tj','Non-BRT':'tj',Mikrotrans:'mk',Transjabodetabek:'tb',MRT:'mrt',LRT:'lrt'};
+const kd=l=>{const r=RI[l.r];return r.f!=null?'sp':KIND[r.c]};
+const OP={mrt:'mrt',lrt:'lrt'},op=k=>OP[k]||'tj';
+const rn=r=>r.c==='MRT'||r.c==='LRT'?r.c+' Jakarta':(r.c==='BRT'?'Transjakarta ':r.c==='Mikrotrans'?'':r.c==='Non-BRT'?'Transjakarta ':r.c+' ')+r.s;
+const badge=r=>`<span class="bd" style="background:${r.w};color:${r.x}">${esc(r.s)}</span>`;
+const hn=id=>H[HI[id]][1];
+/* ruas terbaik pada satu rute dari halte a ke b */
+function seg(l){const a=HI[l.a],b=HI[l.b];let best=null;for(const v of RI[l.r].v){for(let i=0;i<v[1].length;i++)if(v[1][i]===a)for(let j=i+1;j<v[1].length;j++)if(v[1][j]===b){const d=v[2][j]-v[2][i];if(!best||d<best.d)best={v,i,j,d,m:v[3][j]-v[3][i]};break}}return best}
+const km=l=>{if(l.km!=null)return l.km;const s=seg(l);return s?Math.round(s.d/100):0};
+const mins=l=>{if(l.min!=null)return l.min;const s=seg(l);return s?Math.max(1,s.m):1};
+function mrtFare(a,b){const k=RI.mrt.v[0][1];let i=k.indexOf(HI[a]),j=k.indexOf(HI[b]);if(i>j)[i,j]=[j,i];return i===j?3000:T[i][j-i-1]*1000}
+const canIn=(ls,i)=>i>0&&!!ls[i]&&RI[ls[i].r].c==='BRT'&&RI[ls[i-1].r].c==='BRT'&&ls[i].a===ls[i-1].b;
+const inside=(ls,i)=>canIn(ls,i)&&ls[i].inn!==false;
+function fare(ls){if(ls[0]&&kd(ls[0])==='sp')return[RI[ls[0].r].f,'Tarif sendiri, tidak ikut integrasi'];
+ const s=new Set(ls.map(kd)),o=new Set([...s].map(op));
+ if(o.size>1){const d=ls.reduce((t,l)=>t+Math.round(km(l)),0),f=2500+250*d;return[Math.min(1e4,f),`Integrasi antarmoda: Rp2.500 + ${d} km × Rp250${f>1e4?', kena batas maksimal':''}`]}
+ if(s.has('mrt'))return[ls.reduce((t,l)=>t+mrtFare(l.a,l.b),0),'Tarif reguler MRT antarstasiun'];
+ if(s.has('lrt'))return[5000*ls.length,'Tarif reguler LRT Jakarta'];
+ if(s.has('tb'))return[10000,'Transjabodetabek, lanjutan bus Transjakarta dan Mikrotrans sudah termasuk'];
+ if(s.has('tj'))return[5000,s.has('mk')?'Mikrotrans dan Transjakarta: Rp2.000 + Rp3.000':'Transjakarta, bebas transit selama 3 jam'];
+ return[2000,'Mikrotrans saja, bebas pindah selama 3 jam']}
+const oldFare=l=>({mrt:()=>mrtFare(l.a,l.b),lrt:()=>5000,mk:()=>0,tj:()=>3500,tb:()=>3500,sp:()=>RI[l.r].s==='SH1'?3500:RI[l.r].f})[kd(l)]();
+function calc(s){const[h,m]=(s.start||'07:00').split(':').map(Number);let t=h*60+m,c=null,old=0,pend=0;const ev=[],w=[];
+ s.legs.forEach((l,i)=>{const ins=inside(s.legs,i),sp=kd(l)==='sp',pv=s.legs[i-1];if(i)t+=+l.tm||0;let z,fresh=false;
+ if(sp){z={t0:t,ls:[],paid:0};w.push(z)}else{if(!c||(!ins&&(t-c.t0>180||(pv&&pv.a===pv.b)))){fresh=!!c;c={t0:t,ls:[],paid:0};w.push(c)}z=c}
+ z.ls.push(l);const cut=Math.max(0,fare(z.ls)[0]-z.paid);z.paid+=cut;pend+=cut;if(!ins)old+=oldFare(l);
+ ev.push([t,ins?'Transit di dalam halte':'Tap in',hn(l.a),rn(RI[l.r])+(fresh?', hitungan 3 jam baru':'')]);t+=mins(l);
+ if(!inside(s.legs,i+1))ev.push([t,'Tap out',hn(l.b),`${km(l)} km, sekitar ${mins(l)} menit. Saldo terpotong ${rp(pend)}`]),pend=0;
+ else ev.push([t,'Turun',hn(l.b),`${km(l)} km, sekitar ${mins(l)} menit. Belum tap out`])});
+ w.forEach(c=>{[c.f,c.why]=fare(c.ls);c.back=c.paid-c.f});return{ev,w,old,total:w.reduce((a,c)=>a+c.f,0),end:t}}
+const clock=t=>[Math.floor(t/60)%24,t%60].map(x=>String(x).padStart(2,'0')).join('.');
+/* pencari rute */
+const far=(a,b)=>{const x=(H[a][3]-H[b][3])*110.67,y=(H[a][2]-H[b][2])*110.6;return Math.hypot(x,y)};
+function index(){RI={};HI={};R.forEach((r,i)=>{r.i=i;RI[r.id]=r;r.k=(r.s+' '+r.n+' '+r.c).toLowerCase()});HR=H.map(()=>new Set());
+ H.forEach((h,i)=>{HI[h[0]]=i;h.k=(h[1]+' '+(h[4]||'')).toLowerCase()});V=[];
+ R.forEach(r=>r.v.forEach(v=>{v.r=r;V.push(v);v[1].forEach(g=>HR[g].add(r.i))}));
+ const G={},key=(x,y)=>x+'_'+y,cl=i=>[Math.floor(H[i][2]/.004),Math.floor(H[i][3]/.004)];H.forEach((_,i)=>{const[x,y]=cl(i);(G[key(x,y)]||=[]).push(i)});
+ NB=H.map((h,i)=>{const[x,y]=cl(i),o=[];const rail=/^(mrt|lrt):/.test(h[0]);for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)for(const j of G[key(x+p,y+q)]||[])if(j!==i){const d=far(i,j);if(d<(rail||/^(mrt|lrt):/.test(H[j][0])?.4:.25))o.push([j,Math.ceil(d*1.3/4.5*60)+1])}return o})}
+const wt=v=>Math.min(v.r.c==='BRT'?4:15,v[4]/2)+1;
+function search(A,B,ok){const n=H.length,INF=1e9;let prev=new Float64Array(n).fill(INF);const rounds=[],out=[];
+ const seed=(arr,par,i,t)=>{if(t<arr[i]){arr[i]=t;par[i]={w:1}}};const p0=[];prev[A]=0;p0[A]={s:1};NB[A].forEach(([j,w])=>{prev[j]=w;p0[j]={walk:A}});
+ rounds.push(p0);let best=new Float64Array(prev),goal=INF;
+ for(let k=1;k<=4;k++){const cur=new Float64Array(n).fill(INF),par=[];
+  for(const v of V){if(!ok(v.r))continue;const s=v[1],m=v[3],wait=wt(v);let bi=-1,bt=INF;
+   for(let i=0;i<s.length;i++){const g=s[i];if(bi>=0){const t=bt+m[i];if(t<best[g]&&t<cur[g]&&t<goal){cur[g]=t;par[g]={v,i:bi,j:i}}}const t=prev[g]+wait-m[i];if(prev[g]<INF&&t<bt){bt=t;bi=i}}}
+  const base=[];for(let g=0;g<n;g++)if(cur[g]<INF)base.push(g);
+  const add=[];for(const g of base)for(const[j,w]of NB[g]){const t=cur[g]+w;if(t<cur[j]&&t<best[j])add.push([j,t,g])}
+  const ride=par.slice();add.sort((a,b)=>a[1]-b[1]);for(const[j,t,g]of add)if(t<cur[j]){cur[j]=t;par[j]={walk:g,ride}}
+  par.ride=ride;rounds.push(par);for(const g of base.concat(add.map(a=>a[0])))if(cur[g]<best[g])best[g]=cur[g];
+  if(cur[B]<goal){goal=cur[B];const legs=[];let g=B,bad=false,wk=0;
+   for(let q=k;q>=1;q--){let p=rounds[q][g];if(p&&p.walk!=null){g=p.walk;p=rounds[q].ride[g]}if(!p||!p.v){bad=true;break}legs.unshift({r:p.v.r.id,a:H[p.v[1][p.i]][0],b:H[p.v[1][p.j]][0],km:null,min:null,tm:5});g=p.v[1][p.i]}
+   if(!bad)out.push({legs,t:Math.round(goal)})}
+  prev=cur}
+ return out}
+function find(A,B){const free=r=>r.f==null,rail=r=>r.c==='MRT'||r.c==='LRT';
+ const runs=[free,r=>free(r)&&!rail(r),r=>free(r)&&!rail(r)&&r.c!=='Transjabodetabek',r=>rail(r)||r.c==='BRT',r=>r.c==='BRT',r=>r.c==='BRT'||r.c==='Non-BRT',r=>free(r)&&r.c!=='Transjabodetabek',r=>r.c==='Mikrotrans'];
+ const seen={},L=[];for(const ok of runs)for(const o of search(A,B,ok)){o.legs.forEach((l,i)=>{if(i){const p=o.legs[i-1],w=p.b===l.a?0:Math.ceil(far(HI[p.b],HI[l.a])*1.3/4.5*60)+1;const s=seg(l);l.tm=Math.round(w+(s?wt(s.v):5))}});
+  const k=o.legs.map(l=>l.r).join('>');if(seen[k])continue;seen[k]=1;const c=calc({start:st.start,legs:o.legs});o.f=c.total;o.w=o.legs.length;L.push(o)}
+ if(!L.length)return L;const f=Math.min(...L.map(o=>o.t));
+ return L.filter(o=>o.t<=f*1.7+20).sort((a,b)=>a.f-b.f||a.t-b.t).slice(0,8)}
+/* pemilih rute dan halte */
+let pk=null;
+function pick(title,items,cats,cb,hint){pk={items,cats,cb,cat:'',n:60};$('pt').textContent=title;$('pq').value='';$('pq').placeholder=hint;$('pc').innerHTML=cats.length?['Semua',...cats].map((c,i)=>`<button data-c="${i?esc(c):''}">${esc(c)}</button>`).join(''):'';plist();$('pick').showModal();$('pl').scrollTop=0;if(matchMedia('(hover:hover)').matches)$('pq').focus()}
+function plist(){const q=$('pq').value.toLowerCase().trim(),w=q.split(/\s+/).filter(Boolean);let L=pk.items.filter(x=>(!pk.cat||x.c===pk.cat)&&w.every(z=>x.k.includes(z)));
+ if(q)L=L.map((x,i)=>[x.k.startsWith(q+' ')||x.k===q?0:x.k.startsWith(q)?1:x.k.includes(' '+q)?2:3,i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
+ pk.shown=L;$('pn').textContent=L.length.toLocaleString('id-ID')+' pilihan';
+ $('pl').innerHTML=L.slice(0,pk.n).map((x,i)=>`<button data-x="${i}">${x.h}</button>`).join('')+(L.length>pk.n?'<button data-more="1"><b>Tampilkan lagi</b></button>':'')||'<p class="m" style="padding:12px">Tidak ditemukan. Coba kata yang lebih pendek.</p>';
+ [...$('pc').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===pk.cat))}
+$('pq').oninput=()=>{pk.n=60;plist()};$('pc').onclick=e=>{if(e.target.dataset.c!=null){pk.cat=e.target.dataset.c;pk.n=60;plist()}};
+$('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.more){pk.n+=200;plist();return}const x=pk.shown[b.dataset.x];$('pick').close();pk.cb(x.v)};
+$('px').onclick=()=>$('pick').close();
+const pickRoute=cb=>pick('Pilih rute',R.map(r=>({c:r.c,k:r.k,v:r.id,h:`${badge(r)}<span><b>${esc(r.n)}</b><small>${r.c}${r.f!=null?', '+rp(r.f)+' terpisah':''}</small></span>`})),['MRT','LRT','BRT','Non-BRT','Transjabodetabek','Mikrotrans','Royaltrans','Wisata'],cb,'Kode atau nama rute, misalnya 6A');
+let HItems=null;
+const pickStop=(t,cb)=>{HItems||=H.map((h,i)=>{const a=[...HR[i]].sort((x,y)=>x-y).map(x=>R[x]);return{c:'',k:h.k,v:h[0],n:a.length,h:`<span><b>${esc(h[1])}</b><small>${esc(a.slice(0,8).map(r=>r.s).join(', '))}${a.length>8?` +${a.length-8} rute`:''}${h[4]?'<br>'+esc(h[4].slice(0,90)):''}</small></span>`}}).sort((a,b)=>b.n-a.n);pick(t,HItems,[],cb,'Nama halte atau stasiun')};
+function legStops(l,k){const o=[],seen=new Set(),a=HI[l.a];RI[l.r].v.forEach(v=>{if(k==='a')v[1].slice(0,-1).forEach(g=>{if(!seen.has(g)){seen.add(g);o.push({c:'',k:H[g].k,v:H[g][0],h:`<span><b>${esc(H[g][1])}</b><small>Arah ${esc(v[0].replace(/^Arah /,''))}</small></span>`})}});
+ else for(let i=0;i<v[1].length;i++)if(v[1][i]===a)for(let j=i+1;j<v[1].length;j++){const g=v[1][j];if(g===a)break;if(!seen.has(g)){seen.add(g);const s=seg({r:l.r,a:l.a,b:H[g][0]});o.push({c:'',k:H[g].k,v:H[g][0],h:`<span><b>${esc(H[g][1])}</b><small>${Math.round(s.d/100)} km, sekitar ${Math.max(1,s.m)} menit</small></span>`})}}});return o}
+/* tampilan */
+const OPEN=new Set();
+const valid=s=>s&&Array.isArray(s.legs)&&s.legs.every(l=>RI[l.r]&&HI[l.a]!=null&&HI[l.b]!=null);
+function keep(){try{localStorage.setItem('simtarif3',JSON.stringify(st))}catch(e){}window.claude?.hot?.snapshot?.(()=>st)}
+function drawLegs(){$('start').value=st.start;['from','to'].forEach(k=>$(k).textContent=st[k]&&HI[st[k]]!=null?hn(st[k]):'Pilih halte atau stasiun');
+ const n=st.legs.length;$('legs').innerHTML=st.legs.map((l,i)=>{const r=RI[l.r],sg=seg(l),mid=sg?sg.j-sg.i-1:0,nx=st.legs[i+1],w=nx&&nx.a!==l.b?far(HI[l.b],HI[nx.a]):0,op=OPEN.has(i);return`<div class="lg" style="--c:${r.w}"><div class="top">${badge(r)}<div><b>${esc(hn(l.a))} → ${esc(hn(l.b))}</b><small>${km(l)} km, sekitar ${mins(l)} menit${mid?`, lewat ${mid} halte`:''}</small></div></div>
+ <div class="act" style="margin-top:12px">${mid?`<button data-cut="${i}">Transit di tengah rute ini</button>`:''}<button data-ed="${i}" aria-expanded="${op}">${op?'Tutup':'Ubah'}</button><button data-del="${i}">Hapus</button></div>
+ ${op?`<div style="margin-top:12px"><span class="lb">Rute</span><button class="sel" data-pr="${i}">${badge(r)}<span>${esc(r.n)}<small>${r.c}</small></span></button><div class="g"><div><span class="lb">Naik di</span><button class="sel" data-ps="${i}" data-k="a">${esc(hn(l.a))}</button></div><div><span class="lb">Turun di</span><button class="sel" data-ps="${i}" data-k="b">${esc(hn(l.b))}</button></div>
+ <div><label for="km${i}">Jarak (km)</label><input id="km${i}" type="number" min="0" max="150" inputmode="numeric" data-i="${i}" data-k="km" value="${km(l)}"></div><div><label for="mi${i}">Lama jalan (menit)</label><input id="mi${i}" type="number" min="1" max="600" inputmode="numeric" data-i="${i}" data-k="min" value="${mins(l)}"></div></div></div>`:''}</div>
+ <div class="via">${nx?`<p class="m${w>1?' warn':''}">${w?`Pindah ke ${esc(hn(nx.a))}, ${w>=1?w.toFixed(1).replace('.',',')+' km. Cukup jauh, coba tambah transit di sini.':Math.round(w*1000)+' m'}`:`Transit di ${esc(hn(l.b))}`}</p><div><label for="tm${i+1}">Jeda (menit)</label><input id="tm${i+1}" type="number" min="0" max="600" inputmode="numeric" data-i="${i+1}" data-k="tm" value="${esc(nx.tm)}" style="width:110px"></div>${canIn(st.legs,i+1)?`<div><label for="in${i+1}">Cara transit</label><select id="in${i+1}" data-i="${i+1}" data-k="inn"><option value="1">Tetap di dalam halte</option><option value=""${nx.inn===false?' selected':''}>Tap out, tap in lagi</option></select></div>`:''}`:''}<button data-ins="${i+1}">+ Transit ${nx?'di sini':'di '+esc(hn(l.b))}</button></div>`}).join('')}
+const name=s=>!s.legs.length?'Belum ada perjalanan':hn(s.legs[0].a)+' → '+hn(s.legs[s.legs.length-1].b);
+function drawOut(){const r=calc(st);$('total').textContent=$('total2').textContent=rp(r.total);
+ $('why').textContent=st.legs.length?`${name(st)}, naik ${st.legs.map(l=>rn(RI[l.r])).join(' lalu ')}. Tiba sekitar ${clock(r.end)}.`:'Belum ada perjalanan. ';$('jam').textContent=clock(r.end);$('ht').disabled=!st.legs.length;
+ $('map').innerHTML=st.legs.map((l,i)=>`<div class="st" style="--c:${RI[l.r].w}"><i></i><b>${esc(hn(l.a))}</b>${i&&st.legs[i-1].b!==l.a?`dari ${esc(hn(st.legs[i-1].b))}<br>`:''}${esc(rn(RI[l.r]))}</div>`).join('')+(st.legs.length?`<div class="st"><i></i><b>${esc(hn(st.legs[st.legs.length-1].b))}</b>Tap out</div>`:'');
+ $('taps').innerHTML=r.ev.map(e=>`<li><b>${clock(e[0])}</b><span>${e[1]}: <b>${esc(e[2])}</b><br><small>${esc(e[3])}</small></span></li>`).join('');
+ $('wins').innerHTML=r.w.map((c,i)=>`<div class="win"><div><span>${kd(c.ls[0])==='sp'?esc(rn(RI[c.ls[0].r])):r.w.length>1?'Hitungan 3 jam, mulai '+clock(c.t0):'Dalam satu periode 3 jam'}</span><b>${rp(c.f)}</b></div><p class="m">${c.why}</p>${c.back>0?`<div style="margin-top:8px"><span>Terpotong di gate</span><b>${rp(c.paid)}</b></div><div><span>Kembali sebagai cashback</span><b>${rp(c.back)}</b></div><p class="m">Cashback dicairkan lewat Aplikasi JakLingko setelah kartu didaftarkan.</p>`:''}</div>`).join('');
+ const d=r.total-r.old;$('cmp').innerHTML=`<div class="row"><span>Tarif baru</span><b>${rp(r.total)}</b></div><div class="row"><span>Tarif lama, bayar tiap tap in</span><b>${rp(r.old)}</b></div><p style="margin-top:8px">${d?`${d>0?'Lebih mahal':'Lebih hemat'} ${rp(Math.abs(d))} per perjalanan.`:'Ongkosnya sama.'}</p>`;
+ const n=22,mo=r.total*2*n,s=new Set(st.legs.map(kd)),o=new Set([...s].map(op)),pq=s.has('tb')||s.has('sp')?0:o.size>1?4e5:o.has('tj')?2e5:0;
+ $('mon').innerHTML=`<div class="row"><span>Bayar per perjalanan, ${n} hari kerja</span><b>${rp(mo)}</b></div>`+(pq?`<div class="row"><span>Paket ${pq>2e5?'antarmoda':'intramoda'} bulanan</span><b>${rp(pq)}</b></div><p style="margin-top:8px">${mo>pq?`Paket lebih hemat ${rp(mo-pq)} sebulan.`:mo<pq?`Bayar biasa lebih hemat ${rp(pq-mo)} sebulan.`:'Biayanya sama.'}</p>`:'<p class="m" style="margin-top:8px">Cakupan paket bulanan untuk moda ini belum jelas di sumber.</p>');
+ const sv=st.saved.map(x=>calc(x).total),mn=Math.min(...sv);
+ $('saved').innerHTML=st.saved.map((x,i)=>`<div class="row"><span>${esc(name(x))}<br><small class="m">${esc(x.legs.map(l=>RI[l.r].s).join(' + '))}</small> ${sv.length>1&&sv[i]===mn?'<span class="best">Termurah</span>':''}</span><b>${rp(sv[i])}</b><button data-open="${i}">Buka</button><button data-rm="${i}" aria-label="Hapus rute tersimpan">×</button></div>`).join('');
+ $('undo').disabled=!hist.length;vis();keep()}
+const draw=()=>{drawLegs();drawOut();if(!run1&&typeof idle==='function')idle()},mark=()=>{hist.push(cp(st));if(hist.length>40)hist.shift()};
+let res=[];
+function drawRes(){const mf=Math.min(...res.map(o=>o.f)),mt=Math.min(...res.map(o=>o.t)),mw=Math.min(...res.map(o=>o.w));let a=0,b=0,c=0;
+ $('res').innerHTML=res.map((o,i)=>{const t=[];if(o.f===mf&&!a++)t.push('Termurah');if(o.t===mt&&!b++)t.push('Tercepat');if(o.w===mw&&!c++)t.push('Transit paling sedikit');
+ return`<button class="opt" data-o="${i}"><span class="ot"><b>${rp(o.f)}</b><span>${o.t} menit, ${o.w>1?o.w-1+' transit':'langsung'}</span></span><span class="ob">${o.legs.map((l,j)=>`${j?'<i>→</i>':''}${badge(RI[l.r])}`).join('')}</span><small>${esc(o.legs.map(l=>hn(l.a)).join(' → ')+' → '+hn(o.legs[o.legs.length-1].b))}</small>${t.map(x=>`<span class="best">${x}</span>`).join(' ')}</button>`}).join('')}
+function run(){if(!st.from||!st.to){$('msg').textContent='Pilih halte asal dan tujuan dulu.';return}if(st.from===st.to){$('msg').textContent='Asal dan tujuannya sama.';return}
+ $('msg').textContent='Mencari rute…';$('res').innerHTML='';setTimeout(()=>{res=find(HI[st.from],HI[st.to]);$('msg').textContent=res.length?'Ketuk pilihan untuk melihat rinciannya.':'Belum ada rute dengan maksimal 3 transit. Coba halte lain di dekatnya.';drawRes()},30)}
+$('from').onclick=()=>pickStop('Dari mana',v=>{st.from=v;draw();if(st.to)run()});$('to').onclick=()=>pickStop('Mau ke mana',v=>{st.to=v;draw();if(st.from)run()});
+$('swap').onclick=()=>{[st.from,st.to]=[st.to,st.from];draw();run()};$('go').onclick=run;
+$('res').onclick=e=>{const b=e.target.closest('button');if(!b)return;mark();st.legs=cp(res[b.dataset.o].legs);draw();build();ride(st.legs)};
+function setNum(t){const l=st.legs[t.dataset.i],k=t.dataset.k;if(!l||!k)return;l[k]=t.value===''?(k==='tm'?0:null):Math.max(0,+t.value||0)}
+function firstPair(l){const v=RI[l.r].v[0];l.a=H[v[1][0]][0];const g=v[1].slice(1).filter(x=>x!==v[1][0]);l.b=H[RI[l.r].v.length>1?g[g.length-1]:g[Math.floor(g.length/2)]][0]}
+$('legs').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')mark()});
+$('legs').addEventListener('input',e=>{if(e.target.tagName==='INPUT'){setNum(e.target);drawOut()}});
+$('legs').addEventListener('change',e=>{if(e.target.tagName==='SELECT'){mark();st.legs[e.target.dataset.i].inn=!!e.target.value;draw()}});
+$('legs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.del!=null){mark();OPEN.clear();st.legs.splice(D.del,1);retime();newGame();draw()}
+ else if(D.ed!=null){const i=+D.ed;OPEN.has(i)?OPEN.delete(i):OPEN.add(i);drawLegs()}
+ else if(D.ins!=null){hush();go2({step:'route',at:+D.ins})}
+ else if(D.cut!=null){hush();go2({step:'cut',i:+D.cut})}
+ else if(D.pr!=null)pickRoute(v=>{mark();const i=+D.pr,l=st.legs[i];Object.assign(l,{r:v,km:null,min:null});const on=RI[v].v.some(p=>p[1].slice(0,-1).includes(HI[l.a]));if(!on){firstPair(l);const pv=st.legs[i-1];if(pv){let m=.6,g=-1;RI[v].v.forEach(p=>p[1].slice(0,-1).forEach(x=>{const d=far(x,HI[pv.b]);if(d<m){m=d;g=x}}));if(g>=0)l.a=H[g][0]}}if(!seg(l)){const o=legStops(l,'b');if(o.length)l.b=o[o.length-1].v}draw()});
+ else if(D.ps!=null){const l=st.legs[D.ps];pick(D.k==='a'?'Tap in di mana':'Tap out di mana',legStops(l,D.k),[],v=>{mark();l[D.k]=v;l.km=l.min=null;if(!seg(l)){const o=legStops(l,'b');if(o.length)l.b=o[o.length-1].v}draw()},'Cari halte di rute ini')}});
+$('start').addEventListener('input',e=>{if(e.target.value){st.start=e.target.value;drawOut()}});
+function go2(g){cancel();idle();build();G=g;game();$('play').scrollIntoView({block:'start'})}
+$('ht').onclick=()=>{hush();const u=run1;if(u&&u.k+1<u.n){const i=u.li;go2({step:'route',at:i+1,cut:{i,b:u.ids[u.k+1]}})}else go2({step:'route',at:u?u.li+1:st.legs.length})};
+$('rev').onclick=()=>{const o=st.legs,n=o.length,L=o.map((_,i)=>{const l=o[n-1-i],g=o[n-i];return{r:l.r,a:l.b,b:l.a,km:null,min:null,tm:g?g.tm:5}});if(n&&L.every(seg)){mark();st.legs=L;$('lm').textContent='';draw()}else $('lm').textContent='Salah satu rute tidak berhenti di halte yang sama saat balik. Pakai tombol tukar di pencari rute.'};
+$('undo').onclick=()=>{if(hist.length){const s=st.saved;st=hist.pop();st.saved=s;newGame();draw()}};
+$('save').onclick=()=>{st.saved.push({start:st.start,legs:cp(st.legs)});drawOut();$('lm').textContent='Tersimpan. Lihat di bagian Tersimpan.'};
+$('saved').onclick=e=>{const{open:o,rm}=e.target.dataset;if(o!=null){mark();Object.assign(st,cp(st.saved[o]));draw();build();ride(st.legs)}else if(rm!=null){st.saved.splice(rm,1);drawOut()}};
+const near=(r,n)=>{let f;RI[r].v.forEach(v=>v[1].forEach(g=>{if(f==null&&H[g].k.includes(n.toLowerCase()))f=g}));return f==null?null:H[f][0]};
+const EX=[['Jalan-jalan',[['Blok M ke Kota Tua','1:^Blok M$:^Kota$|Kali Besar'],['Ke Ancol','5:^Kampung Melayu$:Ancol'],['Ke Ragunan dari Monas','1:Monumen Nasional:Bundaran HI&6A:Bundaran HI:^Ragunan$'],['Ke Taman Mini','7D:^Cawang|Pancoran:TMII|Taman Mini|Ridwan'],['Ke Monas dari Pulo Gadung','2:^Pulo Gadung$:Monumen Nasional'],['Ke JIS','5:^Kampung Melayu$:Pasar Baru&14A:Pasar Baru:International Stadium'],['Ke PIK 2','T31:Blok M:PIK 2|Pantai'],['Keliling Monas naik bus wisata','BW2:IRTI:Gambir']]],
+['Berangkat kerja',[['Kalideres ke Kuningan','3F:^Kalideres$:Senayan Bank&6M:Senayan Bank:^Kuningan'],['Ciledug ke Setiabudi','L13E:Puri Beta:CSW&mrt:ASEAN:Setiabudi'],['Lebak Bulus ke Thamrin','mrt:Lebak Bulus:Bundaran HI&1:Bundaran HI:MH Thamrin'],['Tanjung Priok ke Senayan','10H:^Tanjung Priok$:Bundaran Senayan'],['Kelapa Gading ke Sudirman','lrt:Kelapa Gading:Proklamasi&4C:Tugu Proklamasi:Tosari'],['Kampung Rambutan ke Juanda','7F:^Kampung Rambutan$:^Juanda$'],['Pinang Ranti ke Grogol','9:Pinang Ranti:Grogol'],['Lebak Bulus ke Pasar Baru','8:^Lebak Bulus$:Pasar Baru']]],
+['Naik kereta',[['MRT ujung ke ujung','mrt:Lebak Bulus:Bundaran HI'],['LRT ujung ke ujung','lrt:Kelapa Gading:Manggarai'],['MRT lalu LRT','mrt:Lebak Bulus:Bundaran HI&lrt:Kelapa Gading:Manggarai'],['Bus lalu MRT','1:^Kota$:Dukuh Atas&mrt:Dukuh Atas:Blok M']]],
+['Dari luar kota',[['Bogor ke Blok M','P11:.:Blok M'],['Lewat 3 jam: Bogor ke Bundaran HI','P11:.:Blok M&mrt:Blok M:Bundaran HI'],['Bekasi ke Dukuh Atas','B25:.:Dukuh Atas|Galunggung'],['Depok ke Lebak Bulus','D21:.:Lebak Bulus'],['Ciputat ke Blok M','S21:.:M Bloc'],['Tangerang ke Juanda','T12:.:Juanda']]],
+['Bandara dan Royaltrans',[['Blok M ke Bandara','SH2:Blok M:Stasiun KA Bandara'],['Kalideres ke Bandara','SH1:^Kalideres 1:Stasiun KA Bandara'],['Cibubur ke Blok M','1K:Cibubur:Blok M'],['BSD ke Fatmawati','S12:BSD:Fatmawati']]],
+['Mikrotrans',[['Keliling Tanjung Priok','JAK.01:.:.'],['Tanah Abang ke Kota Tua','JAK.10:^Transjakarta Tanah Abang:Kota Intan'],['Angkot lalu busway','JAK.02:.:Kampung Melayu&5:^Kampung Melayu$:^Senen|Ancol']]]];
+/* tiap ruas "rute:asal:tujuan" dipisah &, asal dan tujuan berupa pola nama halte */
+function exLegs(t){const parts=t.split('&'),o=[];
+ for(const q of parts){const[c,a,b]=q.split(':'),r=RI[c]||R.find(x=>x.s===c);if(!r)return null;const A=new RegExp(a,'i'),B=new RegExp(b,'i'),nm=g=>H[g][1].replace(/^St\. (MRT|LRT) /,'');let m=null;const p=o[o.length-1];
+  for(const v of r.v){const n=v[1].length;for(let i=0;i<(a==='.'?1:n);i++)if(A.test(nm(v[1][i])))for(let j=n-1;j>i;j--)if(v[1][j]!==v[1][i]&&B.test(nm(v[1][j]))){if(b==='.'&&v[1][n-1]===v[1][0])j=Math.floor(n/2);const d=p?far(HI[p.b],v[1][i])*1000+(v[2][j]-v[2][i])/100:a==='.'?-(v[2][j]-v[2][i]):Math.abs(v[2][j]-v[2][i]);if(!m||d<m[0])m=[d,v[1][i],v[1][j],v];if(b==='.')break}}
+  if(!m)return null;const l={r:r.id,a:H[m[1]][0],b:H[m[2]][0],km:null,min:null,tm:5};if(!seg(l))return null;if(p)l.tm=(p.b===l.a?0:Math.min(60,Math.ceil(far(HI[p.b],HI[l.a])*1.3/4.5*60)))+Math.round(wt(m[3]));o.push(l)}return o}
+let EL=[];
+function drawEx(){EL=[];$('pre').innerHTML=EX.map(([c,L])=>`<h3>${c}</h3><div class="exg">${L.map(([t,q])=>{const l=exLegs(q);if(!l)return'';EL.push(l);const k=calc({start:'07:00',legs:l});return`<button data-p="${EL.length-1}"><span class="ot"><b>${esc(t)}</b><em>${rp(k.total)}</em></span><span class="ob">${l.map((x,i)=>`${i?'<i>→</i>':''}${badge(RI[x.r])}`).join('')}</span><small>${esc(hn(l[0].a))} → ${esc(hn(l[l.length-1].b))}, sekitar ${k.end-420} menit</small></button>`}).join('')}</div>`).join('')}
+$('pre').onclick=e=>{const i=e.target.closest('button')?.dataset.p;if(i!=null){mark();st.legs=cp(EL[i]);draw();build();ride(st.legs)}};
+function boot(d){let s=valid(d)?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('simtarif3'))}catch(e){}
+ st=valid(s)?s:{legs:[]};st.start||='07:00';st.days||=22;st.saved=(st.saved||[]).filter(valid);
+ drawEx();document.body.classList.remove('load');draw();newGame();idle();build();scene();start3()}
+
+/* ===== gim pixel ===== */
+let G={step:'route'},cat='',lim=40,snd=true,AC=null;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function beep(seq){if(!snd)return;try{AC||=new(window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;for(const[f,d]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}}
+let kc=null,ks=null;
+async function prep(){if(!snd)return;try{AC||=new(window.AudioContext||window.webkitAudioContext)();AC.resume();if(!kc){kc=1;const b=await(await fetch('kicir.mp3')).arrayBuffer();kc=await new Promise((o,x)=>AC.decodeAudioData(b,o,x))}}catch(e){kc=null}}
+function hush(){try{ks?.stop()}catch(e){}ks=null}
+function kicir(){hush();if(!snd||!AC||!kc||kc===1)return;ks=AC.createBufferSource();const g=AC.createGain();g.gain.value=.8;ks.buffer=kc;ks.connect(g).connect(AC.destination);ks.start()}
+addEventListener('pointerdown',prep,{once:true});
+$('snd').onclick=()=>{snd=!snd;if(!snd)hush();else prep();$('snd').textContent=snd?'Suara nyala':'Suara mati';$('snd').setAttribute('aria-pressed',snd);beep([[660,.1]])};
+let curT='cari';
+const vis=()=>{const e=!st.legs.length;$('kosong').hidden=!e;$('paper').hidden=e;$('plan').hidden=e;$('nosave').hidden=!!st.saved.length};
+function mode(m){document.querySelectorAll('[data-mode]').forEach(e=>e.hidden=e.dataset.mode!==m);[...$('mode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
+$('mode').onclick=e=>{const m=e.target.dataset.m;if(m){beep([[520,.05]]);mode(m)}};
+const build=()=>{tab('cari');mode('susun')};
+function tab(t){document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t);curT=t;vis();document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));scrollTo(0,0)}
+$('nav').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t){beep([[520,.05]]);tab(t)}};
+const last=()=>st.legs[st.legs.length-1];
+function newGame(){cancel();G={step:st.legs.length?'done':'route'};game()}
+/* titik berdiri saat menambah transit: akhir perjalanan, di antara dua rute, atau di tengah satu rute */
+const here=()=>{const b=G.cut?G.cut.b:G.at!=null?st.legs[G.at-1]?.b:last()?.b;return b?{b}:null};
+const walk=(a,b)=>a===b?0:Math.min(90,Math.ceil(far(HI[a],HI[b])*1.3/4.5*60));
+function retime(){st.legs.forEach((l,i)=>{if(i)l.tm=walk(st.legs[i-1].b,l.a)+5})}
+function withLeg(l){const L=cp(st.legs),at=G.at??L.length;if(G.cut){const c=L[G.cut.i];c.b=G.cut.b;c.km=c.min=null}L.splice(at,0,l);const n=L[at+1];if(n)n.tm=walk(l.b,n.a)+5;return L}
+const say=t=>{$('say').textContent=t};
+const steps=()=>{const n={cut:0,route:0,in:1,out:2,ride:3,done:3}[G.step];$('steps').innerHTML=[st.legs.length&&n<3?'Transit':'Rute','Naik','Turun'].map((x,i)=>`<li class="${i<n?'ok':i===n?'on':''}">${x}</li>`).join('')};
+/* halte terdekat pada rute dari halte sebelumnya */
+function nearOn(r,g){let m=.6,o=null;const N=x=>H[x][1].replace(/^St\. (MRT|LRT) /,'').toLowerCase();r.v.forEach((v,k)=>v[1].slice(0,-1).forEach((x,i)=>{const f=far(x,g),d=x===g?-1:f<.8&&N(x)===N(g)?f-.6:f;if(d<m){m=d;o=[k,i]}}));return o}
+function game(){steps();const B=$('game');
+ if(G.step==='cut'){const l=st.legs[G.i],q=seg(l);say(`Turun di halte mana untuk transit dari ${rn(RI[l.r])}?`);B.innerHTML=`<ol id="track" style="--c:${RI[l.r].w}">${q.v[1].slice(q.i,q.j+1).map((g,k,A)=>`<li class="${k?k===A.length-1?'b':'mid':'a'}"><button data-cb="${H[g][0]}"${k?'':' disabled'}><i></i><span>${esc(H[g][1])}</span></button></li>`).join('')}</ol><div class="act"><button id="gx">Batal</button></div>`}
+ else if(G.step==='route'){const p=here();say(p?`Transit di ${hn(p.b)}. Lanjut naik rute apa? Bebas pilih.`:'Mau naik apa hari ini? Pilih rutemu!');cat='';lim=40;
+  B.innerHTML=`<input id="gq" type="search" autocomplete="off" placeholder="Kode atau nama, misalnya 6A" aria-label="Cari rute"><div class="chips" id="gc">${[['','Semua'],...(p?[['dekat','Lewat dekat sini']]:[]),...(['BRT','MRT','LRT','Mikrotrans','Non-BRT','Transjabodetabek','Royaltrans','Wisata'].map(c=>[c,c]))].map(([v,t])=>`<button data-c="${v}">${t}</button>`).join('')}</div><div id="cards"></div>${p?'<div class="act"><button id="gx">Batal transit</button></div>':''}`;
+  $('gq').oninput=()=>{lim=40;if($('gq').value&&cat==='dekat')cat='';cards()};cards()}
+ else if(G.step==='in'||G.step==='out'){const r=RI[G.r],v=r.v[G.v],out=G.step==='out';
+  say(out?(G.j==null?`Naik di ${H[v[1][G.i]][1]}. Turun di mana?`:'Siap berangkat?'):`${rn(r)}. Naik dari halte mana?`);
+  B.innerHTML=`<div class="now">${img(r)}<span>${badge(r)} <b>${esc(r.n)}</b></span><button id="gb">Ganti</button></div>${r.v.length>1?`<label for="gv">Arah dan pola perjalanan</label><select id="gv">${r.v.map((x,k)=>`<option value="${k}"${k===G.v?' selected':''}>${esc((H[x[1][0]][1])+' → '+x[0].replace(/^Arah /,''))} (${x[1].length} halte)</option>`).join('')}</select>`:''}
+  <ol id="track" style="--c:${r.w}">${v[1].map((g,k)=>{const dis=out?k<=G.i&&k!==G.i:k===v[1].length-1,c=out&&k===G.i?'a':out&&k===G.j?'b':out&&G.j!=null&&k>G.i&&k<G.j?'mid':'';return`<li class="${c}"><button data-k="${k}"${dis?' disabled':''}><i></i><span>${esc(H[g][1])}${c==='a'?'<small>Tap in, ketuk untuk ganti</small>':c==='b'?'<small>Tap out</small>':''}</span></button></li>`}).join('')}</ol><div id="gobox">${goBox()}</div>`;
+  const q=$('track'),el=q.children[out?(G.j??G.i):0];if(el&&out)q.scrollTop=Math.max(0,el.offsetTop-q.offsetTop-70)}
+ else if(G.step==='ride'){B.innerHTML='<div class="act"><button id="gs">Lewati animasi</button></div>'}
+ else{const c=calc(st),w=c.w[c.w.length-1],back=c.w.reduce((a,x)=>a+Math.max(0,x.back),0);say(`Sampai di ${hn(last().b)}!`);
+  B.innerHTML=`<div class="pay"><span>Ongkos perjalananmu</span><b>${rp(c.total)}</b><p>${esc(w.why)}</p>${back?`<p>Terpotong ${rp(c.w.reduce((a,x)=>a+x.paid,0))}, kembali ${rp(back)} sebagai cashback.</p>`:''}</div><div class="act"><button class="go big1" id="gt">+ Tambah transit</button><button id="gr">Putar ulang</button><button id="gl">Lihat struk</button><button id="gn">Main baru</button></div>`}}
+function goBox(){if(G.step!=='out'||G.j==null)return'';const r=RI[G.r],v=r.v[G.v],l=mkLeg(),s=seg(l);if(!s)return'';const a=calc(st).total,b=calc({start:st.start,legs:withLeg(l)}).total;
+ return`<div class="depart"><p><b>${G.j-G.i} halte, ${Math.round(s.d/100)} km, sekitar ${Math.max(1,s.m)} menit</b><br>${b>=a?'Ongkos tambah '+rp(b-a):'Ongkos turun '+rp(a-b)}</p><button class="go" id="gg">Berangkat!</button></div>`}
+function mkLeg(){const v=RI[G.r].v[G.v],l={r:G.r,a:H[v[1][G.i]][0],b:H[v[1][G.j]][0],km:null,min:null,tm:5},p=here();if(p)l.tm=Math.round(walk(p.b,l.a)+wt(v));return l}
+function cards(){const q=$('gq').value.toLowerCase().trim(),w=q.split(/\s+/).filter(Boolean),p=here();
+ let L=R.filter(r=>w.every(z=>r.k.includes(z))&&(cat===''||(cat==='dekat'?nearOn(r,HI[p.b]):r.c===cat)));if(q)L=L.map(r=>[r.s.toLowerCase()===q?0:r.s.toLowerCase().startsWith(q)?1:2,r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ $('cards').innerHTML=L.slice(0,lim).map(r=>`<button class="card" data-r="${esc(r.id)}">${img(r)}<span>${badge(r)}<b>${esc(r.n)}</b></span></button>`).join('')+(L.length>lim?`<button class="card more" id="gm">Tampilkan ${L.length-lim} rute lagi</button>`:'')||'<p>Tidak ada rute yang cocok.</p>';
+ [...$('gc').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cat))}
+$('game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id,D=b.dataset;
+ if(D.c!=null){cat=D.c;lim=40;beep([[440,.05]]);cards()}
+ else if(id==='gm'){lim+=80;cards()}
+ else if(D.r!=null){const r=RI[D.r],p=here();beep([[440,.07],[660,.09]]);G={step:'in',r:D.r,v:0,i:null,j:null,at:G.at,cut:G.cut};if(p){const o=nearOn(r,HI[p.b]);if(o){[G.v,G.i]=o;G.step='out'}}game();$('play').scrollIntoView({block:'start'})}
+ else if(D.k!=null){const k=+D.k;if(G.step==='in'){G.i=k;G.step='out';beep([[523,.07],[784,.1]])}else if(k===G.i){G.step='in';G.i=G.j=null;beep([[330,.07]])}else{G.j=k;beep([[587,.07]])}const y=$('track').scrollTop;game();if(G.j!=null)$('track').scrollTop=y}
+ else if(id==='gb'){G={step:'route',at:G.at,cut:G.cut};game()}
+ else if(D.cb!=null){const l=st.legs[G.i];beep([[523,.07]]);G=D.cb===l.b?{step:'route',at:G.i+1}:{step:'route',at:G.i+1,cut:{i:G.i,b:D.cb}};game();$('play').scrollIntoView({block:'start'})}
+ else if(id==='gx'){G={step:'done'};game()}
+ else if(id==='gg'){mark();const l=mkLeg(),at=G.at??st.legs.length;st.legs=withLeg(l);OPEN.clear();draw();ride([l],at)}
+ else if(id==='gs')finish();
+ else if(id==='gt')$('ht').click();
+ else if(id==='gr')ride(st.legs);
+ else if(id==='gl')tab('struk');
+ else if(id==='gn'){mark();st.legs=[];G={step:'route'};draw();game()}});
+$('game').addEventListener('change',e=>{if(e.target.id!=='gv')return;const v=+e.target.value,o=G.i!=null?RI[G.r].v[G.v][1][G.i]:null,i=o==null?-1:RI[G.r].v[v][1].indexOf(o);G.v=v;G.j=null;if(i>=0&&i<RI[G.r].v[v][1].length-1)G.i=i;else{G.i=null;G.step='in'}game()});
+/* gambar pixel */
+const F3={0:'75557',1:'26227',2:'71747',3:'71717',4:'55711',5:'74717',6:'74757',7:'71122',8:'75757',9:'75717',A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25563',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247','.':'00002'};
+function tiny(c,s,x,y,col){c.fillStyle=col;for(const ch of s){const g=F3[ch];if(g)for(let r=0;r<5;r++)for(let b=0;b<3;b++)if(+g[r]>>(2-b)&1)c.fillRect(x+b,y+r,1,1);x+=4}}
+const shade=(h,k)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(h.substr(i,2),16)*k))).toString(16).padStart(2,'0')).join('');
+const kindOf=r=>r.c==='MRT'||r.c==='LRT'?'rail':r.c==='Mikrotrans'?'mini':'bus';
+const len=k=>({rail:104,mini:30,bus:54})[k];
+function vehicle(c,r,x,y,f,lit){const k=kindOf(r),q=(a,b,w,h,s)=>{c.fillStyle=s;c.fillRect(x+a,y+b,w,h)},w=r.w,d=shade(w,.68),win=lit?'#ffe98a':'#bfeaf5';
+ if(k==='rail'){for(let n=0;n<3;n++){const o=n*35;q(o,0,34,17,'#e9edf2');q(o,0,34,2,'#aab4c2');q(o,11,34,3,w);for(let z=0;z<4;z++)q(o+3+z*8,4,5,5,win);q(o+15,4,4,10,'#c3ccd8');q(o+4,17,7,2,'#30344a');q(o+23,17,7,2,'#30344a')}q(98,3,6,7,'#24304a');q(102,12,2,2,'#fff3a0');tiny(c,r.s,x+4,y-7,'#1b1b3a');return}
+ if(k==='mini'){q(1,0,24,3,shade(w,1.2));q(0,2,30,11,w);q(0,10,30,3,d);q(3,3,6,5,win);q(11,3,6,5,win);q(20,3,7,5,win);q(28,9,2,2,'#fff3a0')}
+ else{q(1,0,51,2,shade(w,1.25));q(0,2,54,16,w);q(0,14,54,4,d);q(0,12,54,1,'#fff');for(let z=0;z<4;z++)q(3+z*9,5,7,6,win);q(39,5,5,12,shade(w,.5));q(40,6,3,5,win);q(47,4,7,8,win);q(52,14,2,2,'#fff3a0');q(24,-1,22,0,w)}
+ const wy=k==='mini'?11:15;for(const a of k==='mini'?[4,21]:[8,40]){q(a,wy,6,6,'#1b1b2a');q(a+2,wy+2,2,2,'#c8ccd8');q(a+(f%2?1:4),wy+(f%2?1:4),1,1,'#8a90a4')}}
+const IM={};
+function img(r){if(W3)return`<img src="${W3.thumb(r)}" alt="">`;const k=r.id;if(!IM[k]){const c=document.createElement('canvas'),kd=kindOf(r);c.width=kd==='rail'?70:len(kd)+2;c.height=22;const x=c.getContext('2d');vehicle(x,r,kd==='rail'?-35:1,kd==='rail'?2:1,0);IM[k]=c.toDataURL()}return`<img src="${IM[k]}" alt="" class="px">`}
+const SKY={pagi:['#ffb38a','#ffd9a0','#ffe9c4','#e58f7c','#c26d74'],siang:['#4fc0f0','#86d8f7','#c4eefb','#7fb8d8','#5a92bd'],sore:['#e8604c','#f79256','#fbd083','#a34a5c','#74375a'],malam:['#121a3e','#1c2a5a','#2b3e78','#18244f','#0f1838']};
+let run1=null,pos=0,raf=0;const cv=$('cv'),cx=cv.getContext('2d');
+const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5;return x-Math.floor(x)};
+function scene(){let lt=0,fr=0;const loop=t=>{raf=requestAnimationFrame(loop);if(document.hidden||t-lt<(run1?0:W3?30:90))return;const dt=Math.min(100,t-lt);lt=t;fr++;tick(dt);W3?W3.draw(dt,t):paint(fr)};if(calm){paint(0);setInterval(()=>W3?W3.draw(0,0):paint(0),500)}else raf=requestAnimationFrame(loop)}
+function tick(dt){if(!run1)return;const u=run1;if(u.wait>0){u.wait-=dt;return}u.p=Math.min(u.n,u.p+dt/u.per);const k=Math.floor(u.p+.02);if(k!==u.k){u.k=k;beep([[k===u.n?880:300,.05]]);boardTxt()}if(u.p>=u.n)nextLeg()}
+function boardTxt(){const u=run1;$('board').textContent=u.k>=u.n?`Tiba di ${u.names[u.n]}`:`${u.names[u.k]} → ${u.names[u.k+1]} (halte ${u.ix[u.k+1]+1} dari ${u.N})`}
+function ride(L,li=0){if(!L.length)return;cancel();hush();prep();G={step:'ride'};game();if(calm){finish();return}run1={q:L.slice(),li:li-1};beep([[523,.08],[659,.08],[784,.14]]);nextLeg();scrollTo({top:0})}
+function nextLeg(){const l=run1.q.shift();if(!l){finish();return}const s=seg(l),all=s?s.v[1].slice(s.i,s.j+1).map(g=>H[g][1]):[hn(l.a),hn(l.b)],N=all.length,m=Math.min(4,N),ix=Array.from({length:m},(_,q)=>Math.round(q*(N-1)/(m-1))),names=ix.map(q=>all[q]),n=m-1;run1.li++;run1.ids=s?ix.map(q=>H[s.v[1][s.i+q]][0]):[l.a,l.b];Object.assign(run1,{r:RI[l.r],names,ix,N,n,p:0,k:0,wait:250,per:700});say(`${rn(RI[l.r])} berangkat dari ${names[0]}!`);boardTxt()}
+function cancel(){run1=null}
+function finish(){run1=null;G={step:'done'};kicir();game();idle()}
+function idle(){const p=st&&last();$('board').textContent=p?`Kamu di ${hn(p.b)}`:'Selamat datang, penumpang!'}
+function paint(f){const s=3,W=Math.ceil(cv.clientWidth/s),Hh=97;if(cv.width!==W||cv.height!==Hh){cv.width=W;cv.height=Hh}const c=cx,q=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),w,h)};
+ const hr=(calc(st).end/60)%24,sk=hr<5||hr>=18.5?'malam':hr<8?'pagi':hr<16?'siang':'sore',P=SKY[sk],nt=sk==='malam';
+ const u=run1,r=u?u.r:G.r!=null?RI[G.r]:last()?RI[last().r]:R.find(x=>x.s==='1'),rail=kindOf(r)==='rail',sp=130,S=u?u.p*sp:0;
+ q(0,0,W,20,P[0]);q(0,20,W,16,P[1]);q(0,36,W,30,P[2]);
+ if(nt){for(let i=0;i<30;i++)if((i+(f>>4))%7)q(rnd(i)*W,rnd(i+50)*30,1,1,'#fff');q(W-30,8,10,10,'#fff3c4');q(W-33,6,8,8,P[0])}else{q(W-34,8,12,12,'#ffe45c');q(W-36,10,16,8,'#ffe45c')}
+ if(!nt)for(let i=0;i<4;i++){const x=((i*83+f*.12*(1+i%2)-S*.05)%(W+40)+W+40)%(W+40)-30;q(x,8+i*6,20,4,'#fff');q(x+4,5+i*6,10,3,'#fff')}
+ for(let L=0;L<2;L++){const g=L?20:15,o=S*(L?.35:.15),b=Math.floor(o/g);for(let i=b-1;i<b+W/g+2;i++){const h=(L?12:20)+rnd(i+L*99)*(L?18:24),x=i*g-o;q(x,64-h,g-(L?3:1),h,P[L?4:3]);if(L)for(let y=0;y<h-5;y+=5)for(let z=0;z<3;z++)if(rnd(i*31+y*7+z)>.45)q(x+2+z*5,66-h+y,2,2,nt?'#ffd95e':P[2])}}
+ {const x=((W*.68-S*.2)%(W+160)+W+160)%(W+160)-20;q(x+3,18,4,40,'#f4f1e6');q(x+6,18,1,40,'#c9c4b4');q(x-1,20,12,3,'#f4f1e6');q(x+2,13,6,5,'#ffb400');q(x+3,10,3,4,'#ffd95e');q(x-8,56,26,3,'#f4f1e6');q(x-5,59,20,5,'#d8d3c4')}
+ {const g=46,b=Math.floor(S*.7/g);for(let i=b-1;i<b+W/g+2;i++){const x=i*g-S*.7+rnd(i)*14;q(x+5,54,2,10,'#6b4226');q(x,46,12,8,nt?'#1f5a3c':'#2f9e4f');q(x+2,43,8,4,nt?'#27704a':'#4cc268')}}
+ q(0,62,W,4,nt?'#6d7390':'#cfd3dc');if(rail){q(0,66,W,18,nt?'#4a4e66':'#9aa0b4');q(0,72,W,2,'#5d3f2c');for(let x=-(S%10);x<W;x+=10)q(x,71,5,4,'#7a5238');q(0,70,W,1,'#e9edf2')}else{q(0,66,W,18,nt?'#2a2d42':'#4a4e62');for(let x=-(S%28);x<W;x+=28)q(x,77,14,2,'#f4f1e6')}
+ const bx=Math.round(W*.3),n=u?u.n:0;for(let k=0;k<=n;k++){const x=bx+6+k*sp-S;if(x<-50||x>W+10)continue;q(x,40,44,3,'#e8362c');q(x,43,44,1,'#9c1f1a');q(x+2,44,2,20,'#e9edf2');q(x+40,44,2,20,'#e9edf2');q(x+6,48,30,8,nt?'#ffe98a':'#dff4fa');q(x+8,58,26,2,'#8a5a3a');q(x+18,34,8,6,'#ffd21f');if(!u||k>u.p+.1)for(let z=0;z<2;z++){const X=x+12+z*10;q(X,53,3,3,'#8a5236');q(X-1,50,5,3,'#1b1b2a');q(X-1,56,5,6,['#ffd21f','#3aa6e0'][z]);q(X-1,62,2,2,'#1b1b2a');q(X+2,62,2,2,'#1b1b2a')}}
+ const mv=u&&u.wait<=0,by=rail?53:kindOf(r)==='mini'?63:59;vehicle(c,r,bx-(rail?40:0),by+(mv&&f%4<2?1:0),mv?f>>1:0,nt);
+ if(!rail){const w=r.s.length*4+3,x=bx+Math.round(len(kindOf(r))/2-w/2);q(x,by-8,w,8,'#1b1b2a');tiny(c,r.s.toUpperCase(),x+2,by-7,'#ffd21f')}}
+
+/* ===== dunia semi 3D ===== */
+let W3=null,TH={};
+function load3(u){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)})}
+async function start3(){try{await load3('vendor/three.min.js')}catch(e){try{await load3('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js')}catch(e){return}}
+ try{W3=make3()}catch(e){W3=null;$('c3')?.remove();return}if(G.step==='route')cards();else if(G.step==='in'||G.step==='out')game()}
+function make3(){const X=THREE,cv3=document.createElement('canvas');cv3.id='c3';const rd=new X.WebGLRenderer({canvas:cv3,antialias:true});rd.setPixelRatio(Math.min(devicePixelRatio||1,1.75));rd.shadowMap.enabled=true;rd.outputEncoding=X.sRGBEncoding;
+ const sc=new X.Scene(),cam=new X.PerspectiveCamera(32,1,.1,220),hemi=new X.HemisphereLight(0xffffff,0x88927a,.75),sun=new X.DirectionalLight(0xfff0d0,.85);sun.position.set(-10,22,16);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-20,right:20,top:18,bottom:-14,far:70});sc.add(hemi,sun);sc.fog=new X.Fog(0xffffff,45,110);
+ const mats={},lin=c=>new X.Color(c).convertSRGBToLinear(),mat=c=>mats[c]||=new X.MeshLambertMaterial({color:lin(c)}),bg=new X.BoxGeometry(1,1,1),cy=new X.CylinderGeometry(.5,.5,1,14);
+ const bx=(g,x,y,z,w,h,d,m,sh=1)=>{const o=new X.Mesh(bg,typeof m==='object'?m:mat(m));o.position.set(x,y,z);o.scale.set(w,h,d);o.castShadow=!!sh;o.receiveShadow=true;g.add(o);return o};
+ const text=(t,w,h,fg,bgc,px)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.fillStyle=bgc;q.fillRect(0,0,w,h);q.fillStyle=fg;q.textAlign='center';q.textBaseline='middle';let f=px;do{q.font=`800 ${f}px Nunito,sans-serif`;f-=2}while(q.measureText(t).width>w-16&&f>12);q.fillText(t,w/2,h/2+2);const z=new X.CanvasTexture(c);z.encoding=X.sRGBEncoding;return z};
+ function car3(r){const g=new X.Group(),k=kindOf(r),w=r.w,dk=shade(w,.7),gl=0x243b55,wh=[];
+  const wheel=(x,z,s)=>{const o=new X.Mesh(cy,mat(0x1b1b26));o.rotation.x=Math.PI/2;o.scale.set(s,.35,s);o.position.set(x,s/2,z);o.castShadow=true;g.add(o);const p=bx(o,0,.52,0,.55,.06,.18,0xd5d9e3,0);wh.push(o)};
+  if(k==='rail'){for(let n=0;n<3;n++){const o=-n*7.1;bx(g,o,1.75,0,6.8,2.5,2.4,0xeef1f5);bx(g,o,3.08,0,6.6,.2,2.1,0xaab4c2);bx(g,o,1,0,6.84,.42,2.46,w);for(let z=-2;z<3;z++)bx(g,o+z*1.25,2.15,0,.85,.85,2.46,gl,0);for(const z of[-1.88,1.88])bx(g,o+z,1.75,0,.3,2.1,2.47,0xc3ccd8,0);bx(g,o-2,.35,0,1.6,.4,1.9,0x30344a);bx(g,o+2,.35,0,1.6,.4,1.9,0x30344a)}bx(g,3.42,2.15,0,.1,1.05,2,gl,0);bx(g,3.45,.95,.75,.08,.22,.35,0xfff3a0,0);bx(g,3.45,.95,-.75,.08,.22,.35,0xfff3a0,0)}
+  else{const L=k==='mini'?3.6:7.4,H3=k==='mini'?1.55:2.35,D=k==='mini'?1.7:2.4,y=.45+H3/2;bx(g,0,y,0,L,H3,D,w);bx(g,0,.45+H3+.08,0,L*.92,.18,D*.86,shade(w,1.2));bx(g,0,.62,0,L+.04,.34,D+.04,dk);bx(g,0,.45+H3*.36,0,L+.03,.12,D+.03,0xffffff,0);
+   const n=k==='mini'?3:6,ww=(L-.7)/n;for(let i=0;i<n;i++)bx(g,-L/2+.35+ww*(i+.5),.45+H3*.68,0,ww*.82,H3*.4,D+.05,gl,0);bx(g,L/2+.01,.45+H3*.64,0,.08,H3*.5,D*.84,gl,0);for(const z of[-.36,.36])bx(g,L/2+.03,.8,D*z,.08,.22,.34,0xfff3a0,0);
+   if(k==='bus')bx(g,.6,1.45,0,.95,1.75,D+.08,dk,0);const ws=k==='mini'?.62:.86;for(const a of[-L*.3,L*.32])for(const z of[-D/2,D/2])wheel(a,z,ws)}
+  const top=k==='rail'?3.2:k==='mini'?2.2:3,sg=new X.Mesh(new X.PlaneGeometry(1,1),new X.MeshBasicMaterial({map:text(r.s,192,80,'#ffd34d','#15151f',62)}));const sw=k==='mini'?1.9:2.2;sg.scale.set(sw,sw*.42,1);sg.position.set(k==='rail'?1:0,top+.45,.06);bx(g,k==='rail'?1:0,top+.45,-.06,sw+.14,sw*.42+.14,.2,0x15151f);g.add(sg);g.userData={wh,sg};return g}
+ const winTex=(()=>{const mk=n=>{const c=document.createElement('canvas');c.width=64;c.height=64;const q=c.getContext('2d');q.fillStyle=n?'#000':'#fff';q.fillRect(0,0,64,64);for(let y=0;y<4;y++)for(let x=0;x<4;x++){q.fillStyle=n?(rnd(x*7+y*13+3)>.4?'#ffd97a':'#000'):'#5d8fb5';q.fillRect(x*16+4,y*16+3,8,9)}const t=new X.CanvasTexture(c);t.wrapS=t.wrapT=X.RepeatWrapping;t.encoding=X.sRGBEncoding;return t};return[mk(0),mk(1)]})();
+ const world=[],put=(g,x,z,span,k=1)=>{g.position.z=z;world.push({g,x,span,k});sc.add(g)},bm=[];
+ const SP=150,cols=[0xf6c89f,0xf2efe6,0x9fd0e6,0xf29d8f,0xb9d8a8,0xe8d07a,0xc9c4e8];
+ for(let L=0;L<2;L++)for(let i=0;i<(L?10:16);i++){const g=new X.Group(),w=L?7:5.2+rnd(i)*1.6,h=L?6+rnd(i+90)*11:3+rnd(i+40)*4.5,d=6,tx=[0,1].map(n=>{const t=winTex[n].clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(w/3.2)),Math.max(1,Math.round(h/3.4)));return t}),m=new X.MeshLambertMaterial({color:lin(cols[(i*3+L*2)%7]),map:tx[0],emissive:0xffffff,emissiveMap:tx[1],emissiveIntensity:0});bm.push(m);bx(g,0,h/2,0,w,h,d,m,!L);bx(g,0,h+.15,0,w+.3,.35,d+.3,0xe9e4d6,!L);if(rnd(i+7)>.5)bx(g,w*.2,h+.9,0,1.6,1.2,1.6,0xb9bfca,0);put(g,i*(SP/(L?10:16)),L?-34:-17-rnd(i+3)*2,SP,L?.6:1)}
+ for(let i=0;i<16;i++){const g=new X.Group();bx(g,0,.8,0,.4,1.6,.4,0x7a4d2b);bx(g,0,2.3,0,2,1.6,2,0x37a655);bx(g,.1,3.4,0,1.3,.9,1.3,0x56c56f);put(g,i*(SP/16)+3,-10.4,SP)}
+ for(let i=0;i<8;i++){const g=new X.Group();bx(g,0,2.6,0,.16,5.2,.16,0x4d5468);bx(g,0,5.2,.9,.16,.14,1.9,0x4d5468);bx(g,0,5.1,1.7,.4,.14,.6,0xfff1b8,0);put(g,i*(SP/8),-7.6,SP)}
+ {const g=new X.Group();bx(g,0,.6,0,11,1.2,8,0xe9e4d6);bx(g,0,1.7,0,8,1,6,0xf7f3e8);bx(g,0,10,0,1.3,17,1.3,0xf7f3e8);bx(g,0,16.8,0,4.2,.7,4.2,0xf7f3e8);bx(g,0,19.1,0,1.5,1.6,1.5,0xffb400);bx(g,0,20.3,0,.8,1.2,.8,0xffd95e);put(g,17,-25,SP,.8)}
+ const cars=[];['#f2f2f2','#2d6cdf','#f5b301','#333a4d'].forEach((c,i)=>{const g=new X.Group();bx(g,0,.6,0,3.3,.7,1.5,c);bx(g,.1,1.2,0,1.8,.6,1.35,0x243b55);for(const x of[-1,1])for(const z of[-.72,.72]){const o=new X.Mesh(cy,mat(0x1b1b26));o.rotation.x=Math.PI/2;o.scale.set(.62,.25,.62);o.position.set(x,.31,z);g.add(o)}g.position.z=4.6;sc.add(g);cars.push({g,x:i*27+12,v:5+i})});
+ const gr=bx(sc,0,-.3,-40,320,.5,72,0x8ccf7e,0),walk=bx(sc,0,-.1,-7.2,320,.5,5.8,0xd9dce4,0),road=new X.Group(),rail=new X.Group();bx(road,0,-.2,2.2,320,.4,13,0x4b5065,0);bx(sc,0,-.1,14,320,.5,10.6,0xd9dce4,0);const dash=[];for(let i=0;i<20;i++){dash.push(bx(road,i*6-60,.02,2.5,3,.05,.2,0xffffff,0))}bx(road,0,.02,-2,320,.05,.18,0xffd34d,0);
+ bx(rail,0,-.2,2.2,320,.4,13,0xa9a294,0);for(const z of[-.8,.8])bx(rail,0,.16,z,320,.14,.14,0xe9edf2,0);const ties=[];for(let i=0;i<54;i++)ties.push(bx(rail,i*2-54,.04,0,.5,.12,2.8,0x7a5238,0));sc.add(road,rail);
+ const halt=[0,1,2].map(()=>{const g=new X.Group();bx(g,0,.35,0,8.4,.7,3,0xe9edf2);bx(g,0,.72,1.35,8.4,.06,.3,0xffd34d,0);for(const x of[-3.8,3.8])for(const z of[-1.1,1.1])bx(g,x,2.1,z,.18,2.9,.18,0x8a93ad);bx(g,0,3.65,0,9,.28,3.5,0xe8362c);bx(g,0,3.85,0,8.4,.18,3,0xff6a5e);bx(g,0,2,-1.2,7.2,1.7,.08,0xbfeaf5,0);bx(g,-1.7,1,-.7,2.8,.14,.6,0x8a5a3a);const s=new X.Mesh(new X.PlaneGeometry(7.4,1.15),new X.MeshBasicMaterial());s.position.set(0,4.62,1.5);bx(g,0,4.62,1.4,7.7,1.4,.16,0x14285f);g.add(s);const ppl=[0,1,2].map(i=>{const p=new X.Group();bx(p,0,.3,0,.42,.6,.3,0x2b2f4a);bx(p,0,.95,0,.56,.72,.36,[0xffd21f,0x3aa6e0,0xf27aa5][i]);bx(p,0,1.55,0,.44,.44,.42,0xc98a5e);bx(p,0,1.82,-.03,.48,.18,.46,0x231a18);p.position.set(.4+i*1.15,.7,.35+(i%2)*.3);g.add(p);return p});g.position.z=-4.6;sc.add(g);return{g,s,ppl,k:null}});
+ let veh=null,vid='';$('scene').insertBefore(cv3,$('scene').querySelector('h1'));
+ const COL={pagi:['#ffc894','#ffd9b0',.85,1.15],siang:['#6fcdf7','#fff6e4',.9,1.2],sore:['#f58a55','#ffc08a',.75,1.1],malam:['#1a2450','#a9baff',.5,.4]};
+ function thumb(r){const k=kindOf(r)+r.w+r.s;if(TH[k])return TH[k];thumb.r||=(()=>{const q=new X.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});q.setSize(208,120,false);q.outputEncoding=X.sRGBEncoding;return q})();const z=new X.Scene(),h=new X.HemisphereLight(0xffffff,0x99a0b0,.85),d=new X.DirectionalLight(0xffffff,.7);d.position.set(4,9,8);z.add(h,d);const v=car3(r),kd=kindOf(r);z.add(v);const c=new X.PerspectiveCamera(26,208/120,.1,100),f=kd==='rail'?[-1,1.9,15]:kd==='mini'?[0,1.35,8]:[0,1.9,13];c.position.set(f[0]+f[2]*.55,f[1]+f[2]*.38,f[2]*.85);c.lookAt(f[0],f[1],0);thumb.r.render(z,c);const u=thumb.r.domElement.toDataURL();v.userData.sg.material.map.dispose();v.userData.sg.material.dispose();v.userData.sg.geometry.dispose();return TH[k]=u}
+ let pS=0;function draw3(dt,t){const w=cv3.clientWidth,h=cv3.clientHeight;if(!w)return;const pr=rd.getPixelRatio();if(cv3.width!==Math.floor(w*pr)||cv3.height!==Math.floor(h*pr)){rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  const u=run1,r=u?u.r:G.r!=null?RI[G.r]:last()?RI[last().r]:R.find(x=>x.s==='1'),kd=kindOf(r),sp=30,S=u?u.p*sp:0,mv=u&&u.wait<=0,ds=u?Math.max(0,S-pS):0;pS=S;
+  if(vid!==r.id){if(veh)sc.remove(veh);veh=car3(r);sc.add(veh);vid=r.id}road.visible=kd!=='rail';rail.visible=kd==='rail';
+  const hr=(calc(st).end/60)%24,sk=hr<5||hr>=18.5?'malam':hr<8?'pagi':hr<16?'siang':'sore',C=COL[sk];if(draw3.sk!==sk){draw3.sk=sk;sc.background=lin(C[0]);sc.fog.color.copy(lin(C[0]));sun.color.copy(lin(C[1]));hemi.intensity=C[2];sun.intensity=C[3];bm.forEach(m=>m.emissiveIntensity=sk==='malam'?.95:sk==='sore'?.3:0)}
+  for(const o of world)o.g.position.x=((o.x-S*o.k)%o.span+o.span)%o.span-60;
+  dash.forEach((o,i)=>o.position.x=((i*6-S)%120+120)%120-60);ties.forEach((o,i)=>o.position.x=((i*2-S)%108+108)%108-54);
+  for(const c of cars){c.g.visible=kd!=='rail';c.x-=(calm?0:c.v*dt/1000)+ds;c.g.position.x=((c.x%110)+110)%110-55}
+  veh.position.y=(kd==='rail'?.2:0)+(mv?Math.abs(Math.sin(t/70))*.05:Math.sin(t/300)*.015);veh.position.z=kd==='rail'?0:-.6;veh.position.x=kd==='rail'?1.5:0;veh.userData.wh.forEach(o=>o.rotation.y-=ds*1.8);
+  const n=u?u.n:0,c0=u?Math.max(0,Math.min(n-1,Math.floor(u.p))):0;halt.forEach((a,q)=>{const k=c0+q;a.g.visible=k<=n;if(k>n)return;const nm=u?u.names[k]:G.step==='in'||G.step==='out'?(G.i!=null?H[RI[G.r].v[G.v][1][G.i]][1]:r.n):last()?hn(last().b):'Halo, Jakarta!';if(a.k!==nm){a.k=nm;a.s.material.map?.dispose();a.s.material.map=text(nm,512,80,'#fff','#14285f',50);a.s.material.needsUpdate=true}a.g.position.x=k*sp-S;a.ppl.forEach((p,i)=>{p.visible=!(u&&k<=u.p+.02&&i>0);p.position.y=.7+Math.abs(Math.sin(t/260+i))*.06})});
+  const nr=w/h<1.7,zz=(nr?25:21)+(kd==='rail'?3:0),sw=calm?0:Math.sin(t/3800)*.8;cam.position.set(7+sw,8.2,zz);cam.lookAt(nr?0:-.5,2.5,-2);rd.render(sc,cam)}
+ return{draw:draw3,thumb}}
+(async()=>{try{[H,R]=await Promise.all(['halte.json','rute.json'].map(async f=>{const r=await fetch(f);if(!r.ok)throw 0;return r.json()}));index()}
+ catch(e){$('why').textContent='Data rute gagal dimuat. Muat ulang halaman ini.';return}
+ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)})();
+</script></body></html>
