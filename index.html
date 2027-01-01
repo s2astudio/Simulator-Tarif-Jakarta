@@ -37,7 +37,7 @@ label,.lb,small,p.m,small.m{display:block;font-size:15px;color:var(--mute);font-
 #scene{position:relative}#cv,#c3{display:block;width:100%;height:290px;background:#4fc0f0}#c3{position:absolute;inset:0}
 h1{position:absolute;top:14px;left:0;right:0;text-align:center;white-space:nowrap;font-size:clamp(23px,6.4vw,36px);line-height:1.1;color:#fff;font-weight:800;pointer-events:none;text-shadow:0 4px 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),2px 0 0 var(--ink),0 2px 0 var(--ink)}
 #mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}#mode button{padding:6px}#mode [aria-pressed=true]{background:var(--acc)}@media(min-width:620px){#mode{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#paper{background:#fff;padding:22px 18px 30px;--z:12px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%}#paper h3{margin:24px 0 4px}#paper #map{margin-top:18px}
+#paper{background:#fff;padding:22px 18px 30px;--z:12px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%}#paper h3{margin:24px 0 4px}#fw{overflow-y:auto;flex:1;background:var(--sky);padding:18px}#fi{display:block;width:100%;max-width:460px;height:auto;margin:auto;-webkit-touch-callout:default}#paper #map{margin-top:18px}
 .lg{border:3px solid var(--ink);border-left:12px solid var(--c);border-radius:18px;padding:12px;background:#fff}.lg .top{display:flex;gap:10px;align-items:flex-start}.lg .top>div{flex:1}.lg .top b{display:block;line-height:1.25}
 .via{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 0 18px;padding:12px 0 14px 16px;border-left:8px dotted var(--ink)}.via p{flex:1 1 100%}.via button{background:linear-gradient(#ffe25e,#ffc400)}
 .warn{color:#a81d16;font-weight:800}
@@ -100,8 +100,8 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
 <div data-mode="contoh" hidden><div class="box"><h2>Contoh perjalanan</h2><p class="m" style="margin-top:4px">Ketuk satu untuk langsung melihat perjalanannya.</p><div id="pre"></div></div></div>
 <div data-mode="simpan" hidden><div class="box"><h2>Perjalanan tersimpan</h2><p class="m" id="nosave" style="margin-top:8px">Belum ada. Susun perjalanan, lalu ketuk Simpan.</p><div id="saved"></div></div></div></section>
 <section class="pane w" data-pane="struk" id="resi" hidden><p class="box" id="kosong">Belum ada perjalanan. Susun dulu di Cari, nanti rinciannya muncul di sini.</p>
-<div id="paper"><h2>Struk perjalanan</h2><div class="big" id="total"></div><p id="why"></p><div id="map" aria-label="Urutan perjalanan"></div><ul id="taps"></ul><div id="wins"></div><h3>Tarif baru dan lama</h3><div id="cmp"></div><h3>Kalau rutin pulang-pergi</h3><div id="mon"></div></div></section>
-<section class="pane w" data-pane="info" hidden><div class="box rules"><p class="m"><b>Versi 1.8</b>, 1 Januari 2027. LRT dan MRT Lebak Bulus sampai ASEAN berjalan di jalur layang, MRT Senayan sampai Bundaran HI di bawah tanah.</p><h2>Aturan yang dipakai</h2><ul>
+<div id="paper"><h2>Struk perjalanan</h2><div class="big" id="total"></div><p id="why"></p><div id="map" aria-label="Urutan perjalanan"></div><ul id="taps"></ul><div id="wins"></div><h3>Tarif baru dan lama</h3><div id="cmp"></div><h3>Kalau rutin pulang-pergi</h3><div id="mon"></div></div><div class="act" id="fa" style="margin-top:20px"><button class="go big1" id="foto">Simpan foto struk</button></div><p class="m" id="fm" role="status"></p></section>
+<section class="pane w" data-pane="info" hidden><div class="box rules"><p class="m"><b>Versi 1.9</b>, 1 Januari 2027. Bug Fix.</p><h2>Aturan yang dipakai</h2><ul>
 <li>Transjakarta Rp5.000 per 3 jam, termasuk pindah BRT, non-BRT, dan Mikrotrans.</li>
 <li>Mikrotrans saja Rp2.000. Lanjut ke Transjakarta tambah Rp3.000.</li>
 <li>Transjabodetabek Rp10.000 per 3 jam, termasuk lanjutan bus Transjakarta dan Mikrotrans.</li>
@@ -119,6 +119,7 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
 <li>KRL juga tidak termasuk.</li>
 </ul><p class="m" style="margin-top:12px">Berdasarkan aturan JakLingko dan pemberitaan Pergub 31/2026, Desember 2026. Ini bukan kalkulator resmi. Cek hasilnya di <a href="https://jaklingkoindonesia.co.id/simulasi-tarif" style="color:inherit">simulasi tarif resmi JakLingko</a>.</p></div></section>
 <nav id="nav" aria-label="Menu"><button data-t="cari">Cari</button><button data-t="struk">Struk</button><button data-t="info">Info</button></nav>
+<dialog id="fd" aria-labelledby="fh"><div class="ph"><div><h2 id="fh">Foto struk</h2><button id="fx">Tutup</button></div><button class="go" id="fs" style="width:100%">Simpan foto</button><p class="m" id="ft" role="status" style="margin-top:8px">Atau tekan lama gambarnya untuk menyimpan.</p></div><div id="fw"><img id="fi" alt="Foto struk perjalanan"></div></dialog>
 <dialog id="pick" aria-labelledby="pt"><div class="ph"><div><h2 id="pt"></h2><button id="px">Tutup</button></div><input id="pq" type="search" autocomplete="off" aria-label="Cari"><div id="pc"></div><p class="m" id="pn"></p></div><div id="pl"></div></dialog>
 <script>
 const $=i=>document.getElementById(i),cp=o=>JSON.parse(JSON.stringify(o));
@@ -285,7 +286,7 @@ function kicir(){hush();if(!snd||!AC||!kc||kc===1)return;ks=AC.createBufferSourc
 addEventListener('pointerdown',prep,{once:true});
 $('snd').onclick=()=>{snd=!snd;if(!snd)hush();else prep();$('snd').textContent=snd?'Suara nyala':'Suara mati';$('snd').setAttribute('aria-pressed',snd);beep([[660,.1]])};
 let curT='cari';
-const vis=()=>{const e=!st.legs.length;$('kosong').hidden=!e;$('paper').hidden=e;$('plan').hidden=e;$('nosave').hidden=!!st.saved.length};
+const vis=()=>{const e=!st.legs.length;$('kosong').hidden=!e;$('paper').hidden=e;$('fa').hidden=e;$('plan').hidden=e;$('nosave').hidden=!!st.saved.length};
 function mode(m){document.querySelectorAll('[data-mode]').forEach(e=>e.hidden=e.dataset.mode!==m);[...$('mode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
 $('mode').onclick=e=>{const m=e.target.dataset.m;if(m){beep([[520,.05]]);mode(m)}};
 const build=()=>{tab('cari');mode('susun')};
@@ -428,6 +429,28 @@ function make3(){const X=THREE,cv3=document.createElement('canvas');cv3.id='c3';
   const n=u?u.n:0,c0=u?Math.max(0,Math.min(n-1,Math.floor(u.p))):0;halt.forEach((a,q)=>{const k=c0+q;a.g.visible=k<=n;if(k>n)return;const nm=u?u.names[k]:G.step==='in'||G.step==='out'?(G.i!=null?H[RI[G.r].v[G.v][1][G.i]][1]:r.n):last()?hn(last().b):'Halo, Jakarta!';if(a.k!==nm){a.k=nm;a.s.material.map?.dispose();a.s.material.map=text(nm,512,80,'#fff','#14285f',50);a.s.material.needsUpdate=true}a.g.position.x=k*sp-S;a.g.position.y=hi;a.leg.forEach(o=>o.visible=hi>0);a.ro[0].material=mat(kd==='rail'?r.w:'#e8362c');a.ro[1].material=mat(kd==='rail'?shade(r.w,1.35):'#ff6a5e');a.ppl.forEach((p,i)=>{p.visible=!(u&&k<=u.p+.02&&i>0);p.position.y=.7+Math.abs(Math.sin(t/260+i))*.06})});
   const nr=w/h<1.7,zz=(nr?25:21)+(kd==='rail'?3:0),sw=calm?0:Math.sin(t/3800)*.8;cam.position.set(7+sw,8.2+hi*.72,zz+hi*.5);cam.lookAt(nr?0:-.5,2.5+hi*.72,-2);rd.render(sc,cam)}
  return{draw:draw3,thumb}}
+
+/* ===== foto struk: digambar ke canvas lalu disimpan sebagai PNG ===== */
+function fotoStruk(){const W=900,P=56,r=calc(st),c=document.createElement('canvas'),x=c.getContext('2d'),F=(z,b)=>`${b||600} ${z}px Nunito,"Segoe UI",sans-serif`,B=z=>`800 ${z}px "Baloo 2",Nunito,sans-serif`,ink='#1b1b3a',mu='#43456a';let y=0,on=false;
+ const wrap=(t,w)=>{const o=[];let l='';for(const k of String(t).split(' ')){const n=l?l+' '+k:k;if(l&&x.measureText(n).width>w){o.push(l);l=k}else l=n}o.push(l);return o};
+ const text=(t,z,o={})=>{x.font=o.f||F(z,o.b);x.fillStyle=o.c||ink;x.textAlign=o.al||'left';const X=o.x??(o.al==='center'?W/2:P);for(const l of wrap(t,o.w||W-2*P)){y+=z*1.32;if(on)x.fillText(l,X,y-z*.3)}};
+ const pair=(a,b,z,o={})=>{x.font=F(z,800);const bw=x.measureText(b).width,y0=y;text(a,z,{b:o.b,x:o.x,c:o.c,w:W-2*P-bw-30-(o.in||0)*2});const y1=y;y=y0;text(b,z,{b:800,al:'right',x:W-P-(o.in||0),w:9999});y=Math.max(y,y1)};
+ const line=()=>{y+=16;if(on){x.strokeStyle='#1b1b3a55';x.lineWidth=3;x.setLineDash([10,9]);x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();x.setLineDash([])}y+=16};
+ const isi=()=>{y=54;text('Struk perjalanan',46,{f:B(46),al:'center'});text('Simulator tarif Jakarta',26,{al:'center',c:mu});y+=14;text(rp(r.total),104,{f:B(104),al:'center'});text(name(st),32,{b:800,al:'center'});line();
+  st.legs.forEach((l,i)=>{const q=RI[l.r];x.font=F(28,800);const bw=x.measureText(q.s).width+28,y0=y;if(on){x.fillStyle=q.w;x.beginPath();x.rect(P,y+4,bw,42);x.fill();x.strokeStyle=ink;x.lineWidth=3;x.stroke();x.fillStyle=q.x;x.textAlign='left';x.fillText(q.s,P+14,y+35)}text(hn(l.a)+' → '+hn(l.b),28,{b:800,x:P+bw+18,w:W-2*P-bw-18});text(`${km(l)} km, sekitar ${mins(l)} menit`,24,{c:mu,x:P+bw+18,w:W-2*P-bw-18});y=Math.max(y,y0+52)+8});line();
+  for(const e of r.ev){const y0=y;text(clock(e[0]),28,{b:800});y=y0;text(e[1]+': '+e[2],28,{b:800,x:P+104,w:W-2*P-104});text(e[3],24,{c:mu,x:P+104,w:W-2*P-104});y+=10}line();
+  for(const w of r.w){pair(kd(w.ls[0])==='sp'?rn(RI[w.ls[0].r]):r.w.length>1?'Hitungan 3 jam, mulai '+clock(w.t0):'Dalam satu periode 3 jam',rp(w.f),30,{b:800});text(w.why,24,{c:mu});if(w.back>0){y+=6;pair('Terpotong di gate',rp(w.paid),26);pair('Kembali sebagai cashback',rp(w.back),26)}y+=12}
+  line();pair('TOTAL',rp(r.total),38,{b:800});pair('Tarif lama',rp(r.old),26);line();
+  text('Perkiraan dengan tarif mulai 2 Januari 2027. Bukan bukti pembayaran.',22,{al:'center',c:mu});text('s2astudio.github.io/Simulator-Tarif-Jakarta',22,{al:'center',b:800});y+=46};
+ isi();c.width=W;c.height=Math.ceil(y)+22;const h=c.height;x.fillStyle='#fff';x.beginPath();x.moveTo(0,0);x.lineTo(W,0);x.lineTo(W,h-22);for(let i=0;i<=20;i++)x.lineTo(W-i*45,i%2?h:h-22);x.closePath();x.fill();on=true;x.textBaseline='alphabetic';isi();return c}
+let fb=null,fu='';
+$('foto').onclick=async()=>{$('foto').disabled=true;$('fm').textContent='';try{await Promise.all(['800 40px "Baloo 2"','600 28px Nunito','800 28px Nunito'].map(f=>document.fonts.load(f))).catch(()=>{});const c=fotoStruk();fb=await new Promise(o=>c.toBlob(o,'image/png'));if(!fb)throw 0;if(fu)URL.revokeObjectURL(fu);fu=URL.createObjectURL(fb);$('fi').src=fu;$('fd').showModal();$('fd').scrollTop=0}catch(e){$('fm').textContent='Foto struk gagal dibuat. Coba sekali lagi.'}$('foto').disabled=false};
+$('fx').onclick=()=>$('fd').close();
+$('fs').onclick=async()=>{const n='Struk-Tarif-Jakarta.png',ms=t=>{$('ft').textContent=t},tahan='Kalau belum tersimpan, tekan lama gambarnya lalu pilih simpan.';
+ if(window.claude?.use){try{const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:n,data:fb});ms('Foto struk disimpan.')}catch(e){ms(tahan)}return}
+ const f=new File([fb],n,{type:'image/png'}),ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(ios&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});ms('Pilih Simpan Gambar supaya masuk ke Foto.')}catch(e){if(e.name!=='AbortError')ms(tahan)}return}
+ const a=document.createElement('a');a.href=fu;a.download=n;document.body.append(a);a.click();a.remove();ms('Foto struk diunduh. '+tahan)};
 (async()=>{try{[H,R]=await Promise.all(['halte.json','rute.json'].map(async f=>{const r=await fetch(f);if(!r.ok)throw 0;return r.json()}));index()}
  catch(e){$('why').textContent='Data rute gagal dimuat. Muat ulang halaman ini.';return}
  window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)})();
