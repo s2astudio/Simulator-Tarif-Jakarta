@@ -59,7 +59,7 @@ h1{position:absolute;top:14px;left:0;right:0;text-align:center;white-space:nowra
 #pc [aria-pressed=true]{background:var(--acc)}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;padding:2px 2px 8px}
 .card{display:flex;align-items:center;gap:12px;text-align:left;padding:10px;line-height:1.2}.card>span{flex:1}.card b{display:block;margin-top:5px}.card img{width:104px;flex:none;object-fit:contain}
-.card:hover img{animation:hop .5s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-5px)}}
+.card:disabled{filter:grayscale(1);background:#e3e5ea}.card:not(:disabled):hover img{animation:hop .5s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-5px)}}
 .more{justify-content:center}
 .bd{display:inline-block;padding:1px 9px;font-weight:800;border-radius:7px;box-shadow:0 0 0 2px var(--ink);line-height:1.25}
 .now{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.now span{flex:1 1 140px}.now img{width:96px}
@@ -185,7 +185,7 @@ function search(A,B,ok){const n=H.length,INF=1e9;let prev=new Float64Array(n).fi
    if(!bad)out.push({legs,t:Math.round(goal)})}
   prev=cur}
  return out}
-function find(A,B){const on=r=>FL.a.has(r.c),rail=r=>r.c==='MRT'||r.c==='LRT';
+function find(A,B){const on=r=>FL.a.has(r.c)&&!PAGI.has(r.s),rail=r=>r.c==='MRT'||r.c==='LRT';
  const runs=[r=>true,r=>r.f==null,r=>r.f==null&&!rail(r),r=>!rail(r),r=>!rail(r)&&r.c!=='Transjabodetabek',r=>rail(r)||r.c==='BRT',r=>r.c==='BRT',r=>r.c==='BRT'||r.c==='Non-BRT',r=>r.c!=='Transjabodetabek',r=>r.c==='Mikrotrans'];
  const seen={},L=[];for(const ok of runs)for(const o of search(A,B,r=>on(r)&&ok(r))){o.legs.forEach((l,i)=>{if(i){const p=o.legs[i-1],w=p.b===l.a?0:Math.ceil(far(HI[p.b],HI[l.a])*1.3/4.5*60)+1;const s=seg(l);l.tm=Math.round(w+(s?wt(s.v):5))}});
   const k=o.legs.map(l=>l.r).join('>');if(seen[k])continue;seen[k]=1;const c=calc({start:st.start,legs:o.legs});o.f=c.total;o.w=o.legs.length;L.push(o)}
@@ -197,12 +197,12 @@ function pick(title,items,cats,cb,hint){pk={items,cats,cb,cat:'',n:60};$('pt').t
 function plist(){const q=$('pq').value.toLowerCase().trim(),w=q.split(/\s+/).filter(Boolean);let L=pk.items.filter(x=>(!pk.cat||x.c===pk.cat)&&w.every(z=>x.k.includes(z)));
  if(q)L=L.map((x,i)=>[x.k.startsWith(q+' ')||x.k===q?0:x.k.startsWith(q)?1:x.k.includes(' '+q)?2:3,i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
  pk.shown=L;$('pn').textContent=L.length.toLocaleString('id-ID')+' pilihan';
- $('pl').innerHTML=L.slice(0,pk.n).map((x,i)=>`<button data-x="${i}">${x.h}</button>`).join('')+(L.length>pk.n?'<button data-more="1"><b>Tampilkan lagi</b></button>':'')||'<p class="m" style="padding:12px">Tidak ditemukan. Coba kata yang lebih pendek.</p>';
+ $('pl').innerHTML=L.slice(0,pk.n).map((x,i)=>`<button data-x="${i}"${x.x?' disabled':''}>${x.h}</button>`).join('')+(L.length>pk.n?'<button data-more="1"><b>Tampilkan lagi</b></button>':'')||'<p class="m" style="padding:12px">Tidak ditemukan. Coba kata yang lebih pendek.</p>';
  [...$('pc').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===pk.cat))}
 $('pq').oninput=()=>{pk.n=60;plist()};$('pc').onclick=e=>{if(e.target.dataset.c!=null){pk.cat=e.target.dataset.c;pk.n=60;plist()}};
 $('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.more){pk.n+=200;plist();return}const x=pk.shown[b.dataset.x];$('pick').close();pk.cb(x.v)};
 $('px').onclick=()=>$('pick').close();
-const pickRoute=cb=>pick('Pilih rute',R.map(r=>({c:r.c,k:r.k,v:r.id,h:`${badge(r)}<span><b>${esc(r.n)}</b><small>${r.c}${r.f!=null?', '+rp(r.f)+' terpisah':''}</small></span>`})),['MRT','LRT','BRT','Non-BRT','Transjabodetabek','Mikrotrans','Royaltrans','Wisata'],cb,'Kode atau nama rute, misalnya 6A');
+const pickRoute=cb=>pick('Pilih rute',R.map(r=>({c:r.c,k:r.k,v:r.id,x:PAGI.has(r.s),h:`${badge(r)}<span><b>${esc(r.n)}</b><small>${r.c}${r.f!=null?', '+rp(r.f)+' terpisah':''}</small></span>`})),['MRT','LRT','BRT','Non-BRT','Transjabodetabek','Mikrotrans','Royaltrans','Wisata'],cb,'Kode atau nama rute, misalnya 6A');
 let HItems=null;
 const pickStop=(t,cb)=>{HItems||=H.map((h,i)=>{const a=[...HR[i]].sort((x,y)=>x-y).map(x=>R[x]);return{c:'',k:h.k,v:h[0],n:a.length,h:`<span><b>${esc(h[1])}</b><small>${esc(a.slice(0,8).map(r=>r.s).join(', '))}${a.length>8?` +${a.length-8} rute`:''}${h[4]?'<br>'+esc(h[4].slice(0,90)):''}</small></span>`}}).sort((a,b)=>b.n-a.n);pick(t,HItems,[],cb,'Nama halte atau stasiun')};
 function legStops(l,k){const o=[],seen=new Set(),a=HI[l.a];RI[l.r].v.forEach(v=>{if(k==='a')v[1].slice(0,-1).forEach(g=>{if(!seen.has(g)){seen.add(g);o.push({c:'',k:H[g].k,v:H[g][0],h:`<span><b>${esc(H[g][1])}</b></span>`})}});
@@ -316,6 +316,8 @@ function retime(){st.legs.forEach((l,i)=>{if(i)l.tm=walk(st.legs[i-1].b,l.a)+5})
 function withLeg(l){const L=cp(st.legs),at=G.at??L.length;if(G.cut){const c=L[G.cut.i];c.b=G.cut.b;c.km=c.min=null}L.splice(at,0,l);const n=L[at+1];if(n)n.tm=walk(l.b,n.a)+5;return L}
 const say=t=>{$('say').textContent=t};
 const steps=()=>{const n={cut:0,route:0,in:1,out:2,ride:3,done:3}[G.step];$('steps').innerHTML=[st.legs.length&&n<3?'Transit':'Rute','Naik','Turun'].map((x,i)=>`<li class="${i<n?'ok':i===n?'on':''}">${x}</li>`).join('')};
+/* rute yang hanya jalan pagi: tampil abu-abu, tidak bisa dipilih */
+const PAGI=new Set(['7R','7T','7U']);
 /* ===== satu rute satu garis: semua pola operasional disatukan jadi daftar halte dari ujung ke ujung, arah mengikuti pilihan naik dan turun ===== */
 const dasar=g=>H[g].z??=H[g][1].replace(/^St\. (MRT|LRT) /,'').replace(/^(Sbr\.|Seberang) /i,'').replace(/\s+(\d+|[IVX]+|[A-D])$/,'').toLowerCase(),tol=v=>/\btol\b/i.test(v[0]),via=(r,v)=>{const m=/\bvia (.+)$/i.exec(v[0]);return m&&!r.n.toLowerCase().includes(m[1].toLowerCase())?1:0};
 function garis(r){if(r.L)return r.L;
@@ -373,7 +375,7 @@ function goBox(){if(G.step!=='out'||G.j==null)return'';const r=RI[G.r],l=mkLeg()
 function mkLeg(){const l=ruas(RI[G.r],G.i,G.j),p=here();if(l&&p)l.tm=Math.round(walk(p.b,l.a)+wt(seg(l).v));return l}
 function cards(){const q=$('gq').value.toLowerCase().trim(),w=q.split(/\s+/).filter(Boolean),p=here();
  const A=R.filter(r=>w.every(z=>r.k.includes(z))&&(!dekat||!p||nearOn(r,HI[p.b])));let L=A.filter(r=>FL.s.has(r.c));const hid=A.length-L.length;if(q)L=L.map(r=>[r.s.toLowerCase()===q?0:r.s.toLowerCase().startsWith(q)?1:2,r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
- $('cards').innerHTML=(L.slice(0,lim).map(r=>`<button class="card" data-r="${esc(r.id)}">${img(r)}<span>${badge(r)}<b>${esc(r.n)}</b>${r.o?`<small>Dulu ${r.o}, sekarang tarif Rp5.000</small>`:''}</span></button>`).join('')+(L.length>lim?`<button class="card more" id="gm">Tampilkan ${L.length-lim} rute lagi</button>`:'')||(hid?'':'<p>Tidak ada rute yang cocok.</p>'))+(hid&&(!L.length||q)?`<div><p>${L.length?'':'Tidak ada rute yang cocok. '}${hid} rute disembunyikan filter.</p><button type="button" data-fa="1" data-k="s" style="margin-top:8px">Tampilkan semua jenis</button></div>`:'');}
+ $('cards').innerHTML=(L.slice(0,lim).map(r=>`<button class="card" data-r="${esc(r.id)}"${PAGI.has(r.s)?' disabled':''}>${img(r)}<span>${badge(r)}<b>${esc(r.n)}</b>${r.o?`<small>Dulu ${r.o}, sekarang tarif Rp5.000</small>`:''}</span></button>`).join('')+(L.length>lim?`<button class="card more" id="gm">Tampilkan ${L.length-lim} rute lagi</button>`:'')||(hid?'':'<p>Tidak ada rute yang cocok.</p>'))+(hid&&(!L.length||q)?`<div><p>${L.length?'':'Tidak ada rute yang cocok. '}${hid} rute disembunyikan filter.</p><button type="button" data-fa="1" data-k="s" style="margin-top:8px">Tampilkan semua jenis</button></div>`:'');}
 $('game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id,D=b.dataset;
  if(id==='gm'){lim+=80;cards()}
  else if(D.r!=null){const r=RI[D.r],p=here();beep([[440,.07],[660,.09]]);G={step:'in',r:D.r,i:null,j:null,at:G.at,cut:G.cut};if(p){const o=titik(r,HI[p.b]);if(o!=null){G.i=o;G.step='out'}}game();$('play').scrollIntoView({block:'start'})}
