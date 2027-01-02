@@ -65,7 +65,7 @@ h1{position:absolute;top:14px;left:0;right:0;text-align:center;white-space:nowra
 .now{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.now span{flex:1 1 140px}.now img{width:96px}
 #track{list-style:none;padding:6px 4px;max-height:min(56vh,460px);overflow-y:auto;background:var(--soft);border:3px solid var(--ink);border-radius:18px}
 #track li{position:relative}#track li::before{content:"";position:absolute;left:19px;top:0;bottom:0;width:10px;background:#8a93ad}#track li:first-child::before{top:50%}#track li:last-child::before{bottom:50%}
-#track .mid::before{background:var(--c)}#track .a::before{background:linear-gradient(#8a93ad 50%,var(--c) 50%)}#track .b::before{background:linear-gradient(var(--c) 50%,#8a93ad 50%)}
+#track .mid::before,#track .lewat::before{background:var(--c)}#track button:disabled{opacity:.42}#track.blm .a::before{background:#8a93ad}#track.up .a::before{background:linear-gradient(var(--c) 50%,#8a93ad 50%)}#track.up .b::before{background:linear-gradient(#8a93ad 50%,var(--c) 50%)}#track .a::before{background:linear-gradient(#8a93ad 50%,var(--c) 50%)}#track .b::before{background:linear-gradient(var(--c) 50%,#8a93ad 50%)}
 #track button{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;box-shadow:none;padding:6px 10px;line-height:1.2;font-weight:700}
 #track i{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),inset 0 -5px 0 #0002}#track button:hover:not(:disabled) i,#track .mid i{background:var(--acc)}#track .a i{background:#4cc268}#track .b i{background:var(--top)}
 #track .a button,#track .b button{font-size:19px;font-weight:800}
@@ -103,7 +103,7 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
 <div data-mode="simpan" hidden><div class="box"><h2>Perjalanan tersimpan</h2><p class="m" id="nosave" style="margin-top:8px">Belum ada. Susun perjalanan, lalu ketuk Simpan.</p><div id="saved"></div></div></div></section>
 <section class="pane w" data-pane="struk" id="resi" hidden><p class="box" id="kosong">Belum ada perjalanan. Susun dulu di Cari, nanti rinciannya muncul di sini.</p>
 <div id="paper"><h2>Struk perjalanan</h2><div class="big" id="total"></div><p id="why"></p><div id="map" aria-label="Urutan perjalanan"></div><ul id="taps"></ul><div id="wins"></div><h3>Tarif baru dan lama</h3><div id="cmp"></div><h3>Kalau rutin pulang-pergi</h3><div id="mon"></div></div><div class="act" id="fa" style="margin-top:20px"><button class="go big1" id="foto">Simpan foto struk</button></div><p class="m" id="fm" role="status"></p></section>
-<section class="pane w" data-pane="info" hidden><div class="box rules"><p class="m"><b>Versi 2.0</b>, 2 Januari 2027. Filter jenis layanan: centang Transjakarta BRT, Non-BRT, Transjabodetabek, Mikrotrans, MRT, LRT, Royaltrans, dan bus wisata.</p><h2>Aturan yang dipakai</h2><ul>
+<section class="pane w" data-pane="info" hidden><div class="box rules"><p class="m"><b>Versi 2.0</b>, 2 Januari 2027. Filter jenis layanan: centang Transjakarta BRT, Non-BRT, Transjabodetabek, Mikrotrans, MRT, LRT, Royaltrans, dan bus wisata. Satu rute jadi satu garis, arahnya mengikuti halte naik dan turun.</p><h2>Aturan yang dipakai</h2><ul>
 <li>Transjakarta Rp5.000 per 3 jam, termasuk pindah BRT, non-BRT, dan Mikrotrans.</li>
 <li>Mikrotrans saja Rp2.000. Lanjut ke Transjakarta tambah Rp3.000.</li>
 <li>Transjabodetabek Rp10.000 per 3 jam, termasuk lanjutan bus Transjakarta dan Mikrotrans.</li>
@@ -138,7 +138,7 @@ const rn=r=>r.c==='MRT'||r.c==='LRT'?r.c+' Jakarta':(r.c==='BRT'?'Transjakarta '
 const badge=r=>`<span class="bd" style="background:${r.w};color:${r.x}">${esc(r.s)}</span>`;
 const hn=id=>H[HI[id]][1];
 /* ruas terbaik pada satu rute dari halte a ke b */
-function seg(l){const a=HI[l.a],b=HI[l.b];let best=null;for(const v of RI[l.r].v){for(let i=0;i<v[1].length;i++)if(v[1][i]===a)for(let j=i+1;j<v[1].length;j++)if(v[1][j]===b){const d=v[2][j]-v[2][i];if(!best||d<best.d)best={v,i,j,d,m:v[3][j]-v[3][i]};break}}if(best&&RK[l.r]){const k=RI[l.r].v[0][1];best.d=RK[l.r][k.indexOf(a)][k.indexOf(b)]*100}return best}
+function seg(l){const a=HI[l.a],b=HI[l.b];let best=null;for(const v of RI[l.r].v){for(let i=0;i<v[1].length;i++)if(v[1][i]===a)for(let j=i+1;j<v[1].length;j++)if(v[1][j]===b){const d=v[2][j]-v[2][i];const z=d+(tol(v)?1e6:0);if(!best||z<best.z)best={v,i,j,d,z,m:v[3][j]-v[3][i]};break}}if(best&&RK[l.r]){const k=RI[l.r].v[0][1];best.d=RK[l.r][k.indexOf(a)][k.indexOf(b)]*100}return best}
 const km=l=>{if(l.km!=null)return l.km;const s=seg(l);return s?Math.round(s.d/100):0};
 const mins=l=>{if(l.min!=null)return l.min;const s=seg(l);return s?Math.max(1,s.m):1};
 function mrtFare(a,b){const k=RI.mrt.v[0][1];const i=k.indexOf(HI[a]),j=k.indexOf(HI[b]);return MF[i][j]*1000}
@@ -205,7 +205,7 @@ $('px').onclick=()=>$('pick').close();
 const pickRoute=cb=>pick('Pilih rute',R.map(r=>({c:r.c,k:r.k,v:r.id,h:`${badge(r)}<span><b>${esc(r.n)}</b><small>${r.c}${r.f!=null?', '+rp(r.f)+' terpisah':''}</small></span>`})),['MRT','LRT','BRT','Non-BRT','Transjabodetabek','Mikrotrans','Royaltrans','Wisata'],cb,'Kode atau nama rute, misalnya 6A');
 let HItems=null;
 const pickStop=(t,cb)=>{HItems||=H.map((h,i)=>{const a=[...HR[i]].sort((x,y)=>x-y).map(x=>R[x]);return{c:'',k:h.k,v:h[0],n:a.length,h:`<span><b>${esc(h[1])}</b><small>${esc(a.slice(0,8).map(r=>r.s).join(', '))}${a.length>8?` +${a.length-8} rute`:''}${h[4]?'<br>'+esc(h[4].slice(0,90)):''}</small></span>`}}).sort((a,b)=>b.n-a.n);pick(t,HItems,[],cb,'Nama halte atau stasiun')};
-function legStops(l,k){const o=[],seen=new Set(),a=HI[l.a];RI[l.r].v.forEach(v=>{if(k==='a')v[1].slice(0,-1).forEach(g=>{if(!seen.has(g)){seen.add(g);o.push({c:'',k:H[g].k,v:H[g][0],h:`<span><b>${esc(H[g][1])}</b><small>Arah ${esc(v[0].replace(/^Arah /,''))}</small></span>`})}});
+function legStops(l,k){const o=[],seen=new Set(),a=HI[l.a];RI[l.r].v.forEach(v=>{if(k==='a')v[1].slice(0,-1).forEach(g=>{if(!seen.has(g)){seen.add(g);o.push({c:'',k:H[g].k,v:H[g][0],h:`<span><b>${esc(H[g][1])}</b></span>`})}});
  else for(let i=0;i<v[1].length;i++)if(v[1][i]===a)for(let j=i+1;j<v[1].length;j++){const g=v[1][j];if(g===a)break;if(!seen.has(g)){seen.add(g);const s=seg({r:l.r,a:l.a,b:H[g][0]});o.push({c:'',k:H[g].k,v:H[g][0],h:`<span><b>${esc(H[g][1])}</b><small>${Math.round(s.d/100)} km, sekitar ${Math.max(1,s.m)} menit</small></span>`})}}});return o}
 /* tampilan */
 const OPEN=new Set();
@@ -316,6 +316,42 @@ function retime(){st.legs.forEach((l,i)=>{if(i)l.tm=walk(st.legs[i-1].b,l.a)+5})
 function withLeg(l){const L=cp(st.legs),at=G.at??L.length;if(G.cut){const c=L[G.cut.i];c.b=G.cut.b;c.km=c.min=null}L.splice(at,0,l);const n=L[at+1];if(n)n.tm=walk(l.b,n.a)+5;return L}
 const say=t=>{$('say').textContent=t};
 const steps=()=>{const n={cut:0,route:0,in:1,out:2,ride:3,done:3}[G.step];$('steps').innerHTML=[st.legs.length&&n<3?'Transit':'Rute','Naik','Turun'].map((x,i)=>`<li class="${i<n?'ok':i===n?'on':''}">${x}</li>`).join('')};
+/* ===== satu rute satu garis: semua pola operasional disatukan jadi daftar halte dari ujung ke ujung, arah mengikuti pilihan naik dan turun ===== */
+const dasar=g=>H[g].z??=H[g][1].replace(/^St\. (MRT|LRT) /,'').replace(/^(Sbr\.|Seberang) /i,'').replace(/\s+(\d+|[IVX]+|[A-D])$/,'').toLowerCase(),tol=v=>/\btol\b/i.test(v[0]),via=(r,v)=>{const m=/\bvia (.+)$/i.exec(v[0]);return m&&!r.n.toLowerCase().includes(m[1].toLowerCase())?1:0};
+function garis(r){if(r.L)return r.L;
+ /* 1. pola bolak-balik dipotong di titik terjauh */
+ let P=[];for(const v of r.v){const s=v[1],n=s.length;if(n<2)continue;if(dasar(s[0])===dasar(s[n-1])||far(s[0],s[n-1])<.3){let t=0,m=-1;for(let i=0;i<n;i++){const d=far(s[0],s[i]);if(d>m){m=d;t=i}}for(const q of[s.slice(0,t+1),s.slice(t)])if(q.length>1)P.push({s:q,tol:tol(v),via:via(r,v)})}else P.push({s:s.slice(),tol:tol(v),via:via(r,v)})}
+ if(P.some(p=>!p.tol))P=P.filter(p=>!p.tol);
+ /* 2. arah pergi dan pulang yang paling lengkap dan cocok dengan nama rute */
+ const kata=t=>t.toLowerCase().replace(/\bvia\b.*$/,'').split(/[^a-z0-9]+/).filter(x=>x.length>2&&!/^(st|stasiun|term|terminal|jln)$/.test(x)),uj=r.n.split(' - '),U=[kata(uj[0]),kata(uj[uj.length-1])],cocok=(g,k)=>k.length&&k.some(x=>H[g][1].toLowerCase().includes(x))?1:0;
+ const S=Math.max(...P.map(p=>far(p.s[0],p.s[p.s.length-1])),.1),N=Math.max(...P.map(p=>p.s.length));
+ const nilai=p=>{const a=p.s[0],b=p.s[p.s.length-1];return 25*Math.max(cocok(a,U[0])+cocok(b,U[1]),cocok(a,U[1])+cocok(b,U[0]))+50*far(a,b)/S+30*p.s.length/N-12*p.via};
+ const O=P.reduce((a,p)=>nilai(p)>nilai(a)?p:a),o0=O.s[0],o1=O.s[O.s.length-1],pj=far(o0,o1);
+ let I=null,bm=1e9;for(const p of P)if(p!==O){const d=far(p.s[0],o1)+far(p.s[p.s.length-1],o0),z=d-p.s.length/N*.8+p.via*.5;if(d<Math.max(1.5,pj*.5)&&z<bm){bm=z;I=p}}
+ let a=O.s.slice(),b=I?I.s.slice():[];
+ /* 3. ujung yang cuma ada di pola lain disambung */
+ const sambung=s=>{if(!s.length)return s;for(const p of P){const k=p.s.lastIndexOf(s[s.length-1]),e=p.s.slice(k+1);if(k>=0&&e.length&&e.length<=6&&!e.some(g=>s.includes(g))&&far(s[0],e[e.length-1])>far(s[0],s[s.length-1])+.15)s=s.concat(e);const q=p.s.indexOf(s[0]),f=p.s.slice(0,Math.max(0,q));if(f.length&&f.length<=6&&!f.some(g=>s.includes(g))&&far(f[0],s[s.length-1])>far(s[0],s[s.length-1])+.15)s=f.concat(s)}return s};
+ a=sambung(a);b=sambung(b);
+ /* 4. mulai dari ujung yang disebut lebih dulu di nama rute */
+ const e=a[a.length-1];if(cocok(a[0],U[1])+cocok(e,U[0])>cocok(a[0],U[0])+cocok(e,U[1])){if(b.length)[a,b]=[b,a];else{b=a;a=[]}}
+ /* 5. gabungkan dua arah */
+ const c=b.slice().reverse(),n=a.length,m=c.length,sim=(x,y)=>{if(x===y)return 3;const d=far(x,y);return d<.5&&dasar(x)===dasar(y)?2.5-d:r.c!=='BRT'&&d<.12?1.1-d:0},D=Array.from({length:n+1},()=>new Float64Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--){const q=sim(a[i],c[j]);D[i][j]=Math.max(D[i+1][j],D[i][j+1],q?q+D[i+1][j+1]:0)}
+ const L=[];let i=0,j=0,x=[],y=[];const buang=()=>{const p=L[L.length-1],z=p?p.o:null;let u=0,v=0;const t=g=>z==null?0:far(z,g);while(u<x.length||v<y.length)if(v>=y.length||u<x.length&&t(x[u])<=t(y[v]))L.push({o:x[u++],i:null});else L.push({o:null,i:y[v++]});x=[];y=[]};
+ while(i<n&&j<m){const q=sim(a[i],c[j]);if(q&&Math.abs(D[i][j]-q-D[i+1][j+1])<1e-9){buang();L.push({o:a[i++],i:c[j++]})}else if(D[i+1][j]>=D[i][j+1])x.push(a[i++]);else y.push(c[j++])}
+ while(i<n)x.push(a[i++]);while(j<m)y.push(c[j++]);buang();
+ /* rute yang memang muter: pakai satu putaran penuh */
+ const ada=new Set(L.flatMap(z=>[z.o,z.i])),semua=new Set(r.v.flatMap(v=>v[1]));if([...semua].filter(g=>!ada.has(g)).length>semua.size*.35){const v=r.v.reduce((p,q)=>q[1].length>p[1].length?q:p);L.length=0;v[1].forEach(g=>L.push({o:g,i:null}))}
+ const jk=g=>H[g][1].replace(/\s+\d+$/,'');for(const z of L)z.n=z.o==null?H[z.i][1]:z.i==null||z.o===z.i?H[z.o][1]:dasar(z.o)===dasar(z.i)?jk(z.o):H[z.o][1]+' / '+H[z.i][1];
+ return r.L=L}
+/* ruas dari titik p ke titik q pada garis, arahnya otomatis */
+function ruas(r,p,q){const L=garis(r),k=q>p?'o':'i',a=L[p][k],b=L[q][k];if(p===q||a==null||b==null)return null;const l={r:r.id,a:H[a][0],b:H[b][0],km:null,min:null,tm:5};return seg(l)?l:null}
+const bisaNaik=(r,p)=>{const L=garis(r);for(let d=1;d<L.length;d++){if(p+d<L.length&&ruas(r,p,p+d))return true;if(p-d>=0&&ruas(r,p,p-d))return true}return false};
+/* titik pada garis yang paling dekat dengan halte g */
+function titik(r,g){let m=.6,o=null;garis(r).forEach((z,k)=>[z.o,z.i].forEach(x=>{if(x==null)return;const f=far(x,g),d=x===g?-1:f<.8&&dasar(x)===dasar(g)?f-.6:f;if(d<m&&bisaNaik(r,k)){m=d;o=k}}));return o}
+const gNow=()=>{const r=RI[G.r],z=garis(r)[G.i??0];if(G.i!=null&&G.j!=null)return HI[ruas(r,G.i,G.j).a];return z.o??z.i};
+const ujung=(r,p,q)=>{const L=garis(r);return q>p?L[L.length-1].n:L[0].n};
+
 /* halte terdekat pada rute dari halte sebelumnya */
 function nearOn(r,g){let m=.6,o=null;const N=x=>H[x][1].replace(/^St\. (MRT|LRT) /,'').toLowerCase();r.v.forEach((v,k)=>v[1].slice(0,-1).forEach((x,i)=>{const f=far(x,g),d=x===g?-1:f<.8&&N(x)===N(g)?f-.6:f;if(d<m){m=d;o=[k,i]}}));return o}
 function game(){steps();const B=$('game');
@@ -323,23 +359,24 @@ function game(){steps();const B=$('game');
  else if(G.step==='route'){const p=here();say(p?`Transit di ${hn(p.b)}. Lanjut naik rute apa? Bebas pilih.`:'Mau naik apa hari ini? Pilih rutemu!');dekat=false;lim=40;
   B.innerHTML=`<input id="gq" type="search" autocomplete="off" placeholder="Kode atau nama, misalnya 6A" aria-label="Cari rute">${filt('s')}${p?'<label class="ck dk"><input type="checkbox" id="gd"><span>Hanya rute yang lewat dekat sini</span></label>':''}<div id="cards"></div>${p?'<div class="act"><button id="gx">Batal transit</button></div>':''}`;
   fsync();if(p)$('gd').onchange=e=>{dekat=e.target.checked;lim=40;beep([[440,.05]]);cards()};$('gq').oninput=()=>{lim=40;cards()};cards()}
- else if(G.step==='in'||G.step==='out'){const r=RI[G.r],v=r.v[G.v],out=G.step==='out';
-  say(out?(G.j==null?`Naik di ${H[v[1][G.i]][1]}. Turun di mana?`:'Siap berangkat?'):`${rn(r)}. Naik dari halte mana?`);
-  B.innerHTML=`<div class="now">${img(r)}<span>${badge(r)} <b>${esc(r.n)}</b></span><button id="gb">Ganti</button></div>${r.v.length>1?`<label for="gv">Arah dan pola perjalanan</label><select id="gv">${r.v.map((x,k)=>`<option value="${k}"${k===G.v?' selected':''}>${esc((H[x[1][0]][1])+' → '+x[0].replace(/^Arah /,''))} (${x[1].length} halte)</option>`).join('')}</select>`:''}
-  <ol id="track" style="--c:${r.w}">${v[1].map((g,k)=>{const dis=out?k<=G.i&&k!==G.i:k===v[1].length-1,c=out&&k===G.i?'a':out&&k===G.j?'b':out&&G.j!=null&&k>G.i&&k<G.j?'mid':'';return`<li class="${c}"><button data-k="${k}"${dis?' disabled':''}><i></i><span>${esc(H[g][1])}${c==='a'?'<small>Tap in, ketuk untuk ganti</small>':c==='b'?'<small>Tap out</small>':LV(H[g][0])?`<small>${lvTxt(H[g][0])}</small>`:''}</span></button></li>`}).join('')}</ol><div id="gobox">${goBox()}</div>`;
-  const q=$('track'),el=q.children[out?(G.j??G.i):0];if(el&&out)q.scrollTop=Math.max(0,el.offsetTop-q.offsetTop-70)}
+ else if(G.step==='in'||G.step==='out'){const r=RI[G.r],L=garis(r),out=G.step==='out',mu=out&&G.j!=null,lo=mu?Math.min(G.i,G.j):0,hi=mu?Math.max(G.i,G.j):0,up=mu&&G.j<G.i;
+  const nm=(z,k)=>{const g=!out||k===G.i&&!mu?null:(k===G.i?G.j>G.i:k>G.i)?z.o:z.i;return g==null?z.n:H[g][1]};
+  say(out?(mu?'Siap berangkat?':`Naik di ${nm(L[G.i],G.i)}. Turun di mana?`):`${rn(r)}. Naik dari halte mana?`);
+  B.innerHTML=`<div class="now">${img(r)}<span>${badge(r)} <b>${esc(r.n)}</b></span><button id="gb">Ganti</button></div>
+  <ol id="track" class="${up?'up':mu?'':'blm'}" style="--c:${r.w}">${L.map((z,k)=>{const dis=out?k!==G.i&&!ruas(r,G.i,k):!bisaNaik(r,k),c=out&&k===G.i?'a':mu&&k===G.j?'b':mu&&k>lo&&k<hi&&!dis?'mid':mu&&k>lo&&k<hi?'lewat':'',id=H[z.o??z.i][0];return`<li class="${c}"><button data-k="${k}"${dis?' disabled':''}><i></i><span>${esc(nm(z,k))}${c==='a'?'<small>Tap in, ketuk untuk ganti</small>':c==='b'?'<small>Tap out</small>':LV(id)?`<small>${lvTxt(id)}</small>`:''}</span></button></li>`}).join('')}</ol><div id="gobox">${goBox()}</div>`;
+  const q=$('track'),el=q.children[out?(G.j??G.i):0];if(el&&out)q.scrollTop=Math.max(0,el.offsetTop-q.offsetTop-q.clientHeight/2+30)}
  else if(G.step==='ride'){B.innerHTML='<div class="act"><button id="gs">Lewati animasi</button></div>'}
  else{const c=calc(st),w=c.w[c.w.length-1],back=c.w.reduce((a,x)=>a+Math.max(0,x.back),0);say(`Sampai di ${hn(last().b)}!`);
   B.innerHTML=`<div class="pay"><span>Ongkos perjalananmu</span><b>${rp(c.total)}</b><p>${esc(w.why)}</p>${back?`<p>Terpotong ${rp(c.w.reduce((a,x)=>a+x.paid,0))}, kembali ${rp(back)} sebagai cashback.</p>`:''}</div><div class="act"><button class="go big1" id="gt">+ Tambah transit</button><button id="gr">Putar ulang</button><button id="gl">Lihat struk</button><button id="gn">Main baru</button></div>`}}
-function goBox(){if(G.step!=='out'||G.j==null)return'';const r=RI[G.r],v=r.v[G.v],l=mkLeg(),s=seg(l);if(!s)return'';const a=calc(st).total,b=calc({start:st.start,legs:withLeg(l)}).total;
- return`<div class="depart"><p><b>${G.j-G.i} halte, ${Math.round(s.d/100)} km, sekitar ${Math.max(1,s.m)} menit</b><br>${b>=a?'Ongkos tambah '+rp(b-a):'Ongkos turun '+rp(a-b)}</p><button class="go" id="gg">Berangkat!</button></div>`}
-function mkLeg(){const v=RI[G.r].v[G.v],l={r:G.r,a:H[v[1][G.i]][0],b:H[v[1][G.j]][0],km:null,min:null,tm:5},p=here();if(p)l.tm=Math.round(walk(p.b,l.a)+wt(v));return l}
+function goBox(){if(G.step!=='out'||G.j==null)return'';const r=RI[G.r],l=mkLeg(),s=l&&seg(l);if(!s)return'';const a=calc(st).total,b=calc({start:st.start,legs:withLeg(l)}).total;
+ return`<div class="depart"><p><b>Arah ${esc(ujung(r,G.i,G.j))}</b><br>${s.j-s.i} halte, ${Math.round(s.d/100)} km, sekitar ${Math.max(1,s.m)} menit<br>${b>=a?'Ongkos tambah '+rp(b-a):'Ongkos turun '+rp(a-b)}</p><button class="go" id="gg">Berangkat!</button></div>`}
+function mkLeg(){const l=ruas(RI[G.r],G.i,G.j),p=here();if(l&&p)l.tm=Math.round(walk(p.b,l.a)+wt(seg(l).v));return l}
 function cards(){const q=$('gq').value.toLowerCase().trim(),w=q.split(/\s+/).filter(Boolean),p=here();
  const A=R.filter(r=>w.every(z=>r.k.includes(z))&&(!dekat||!p||nearOn(r,HI[p.b])));let L=A.filter(r=>FL.s.has(r.c));const hid=A.length-L.length;if(q)L=L.map(r=>[r.s.toLowerCase()===q?0:r.s.toLowerCase().startsWith(q)?1:2,r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  $('cards').innerHTML=(L.slice(0,lim).map(r=>`<button class="card" data-r="${esc(r.id)}">${img(r)}<span>${badge(r)}<b>${esc(r.n)}</b>${r.o?`<small>Dulu ${r.o}, sekarang tarif Rp5.000</small>`:''}</span></button>`).join('')+(L.length>lim?`<button class="card more" id="gm">Tampilkan ${L.length-lim} rute lagi</button>`:'')||(hid?'':'<p>Tidak ada rute yang cocok.</p>'))+(hid&&(!L.length||q)?`<div><p>${L.length?'':'Tidak ada rute yang cocok. '}${hid} rute disembunyikan filter.</p><button type="button" data-fa="1" data-k="s" style="margin-top:8px">Tampilkan semua jenis</button></div>`:'');}
 $('game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id,D=b.dataset;
  if(id==='gm'){lim+=80;cards()}
- else if(D.r!=null){const r=RI[D.r],p=here();beep([[440,.07],[660,.09]]);G={step:'in',r:D.r,v:0,i:null,j:null,at:G.at,cut:G.cut};if(p){const o=nearOn(r,HI[p.b]);if(o){[G.v,G.i]=o;G.step='out'}}game();$('play').scrollIntoView({block:'start'})}
+ else if(D.r!=null){const r=RI[D.r],p=here();beep([[440,.07],[660,.09]]);G={step:'in',r:D.r,i:null,j:null,at:G.at,cut:G.cut};if(p){const o=titik(r,HI[p.b]);if(o!=null){G.i=o;G.step='out'}}game();$('play').scrollIntoView({block:'start'})}
  else if(D.k!=null){const k=+D.k;if(G.step==='in'){G.i=k;G.step='out';beep([[523,.07],[784,.1]])}else if(k===G.i){G.step='in';G.i=G.j=null;beep([[330,.07]])}else{G.j=k;beep([[587,.07]])}const y=$('track').scrollTop;game();if(G.j!=null)$('track').scrollTop=y}
  else if(id==='gb'){G={step:'route',at:G.at,cut:G.cut};game()}
  else if(D.cb!=null){const l=st.legs[G.i];beep([[523,.07]]);G=D.cb===l.b?{step:'route',at:G.i+1}:{step:'route',at:G.i+1,cut:{i:G.i,b:D.cb}};game();$('play').scrollIntoView({block:'start'})}
@@ -350,7 +387,6 @@ $('game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(id==='gr')ride(st.legs);
  else if(id==='gl')tab('struk');
  else if(id==='gn'){mark();st.legs=[];G={step:'route'};draw();game()}});
-$('game').addEventListener('change',e=>{if(e.target.id!=='gv')return;const v=+e.target.value,o=G.i!=null?RI[G.r].v[G.v][1][G.i]:null,i=o==null?-1:RI[G.r].v[v][1].indexOf(o);G.v=v;G.j=null;if(i>=0&&i<RI[G.r].v[v][1].length-1)G.i=i;else{G.i=null;G.step='in'}game()});
 /* gambar pixel */
 const F3={0:'75557',1:'26227',2:'71747',3:'71717',4:'55711',5:'74717',6:'74757',7:'71122',8:'75757',9:'75717',A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25563',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247','.':'00002'};
 function tiny(c,s,x,y,col){c.fillStyle=col;for(const ch of s){const g=F3[ch];if(g)for(let r=0;r<5;r++)for(let b=0;b<3;b++)if(+g[r]>>(2-b)&1)c.fillRect(x+b,y+r,1,1);x+=4}}
@@ -373,7 +409,7 @@ function tick(dt){if(!run1)return;const u=run1;if(u.wait>0){u.wait-=dt;return}u.
 const LV=id=>/^lrt:/.test(id)?1:/^mrt:/.test(id)?(RI.mrt.v[0][1].indexOf(HI[id])<=6?1:-1):0;
 const lvTxt=id=>({1:'Di atas (layang)','-1':'Di bawah tanah'})[LV(id)]||'';
 function track(){const u=run1;if(u){const k=Math.min(u.n,Math.floor(u.p)),a=LV(u.ids[k]),b=LV(u.ids[Math.min(u.n,k+1)]),f=u.p-k,x=a!==b;return{lv:f<.5?a:b,fade:x?Math.max(0,1-Math.abs(f-.5)/.2):0,up:!x?1:a>0?1-Math.max(0,Math.min(1,(f-.2)/.3)):Math.max(0,Math.min(1,(f-.5)/.3))}}
- const id=G.r!=null&&(G.step==='in'||G.step==='out')?H[RI[G.r].v[G.v][1][G.i??0]][0]:last()&&G.r==null?last().b:null;return{lv:id?LV(id):0,fade:0,up:1}}
+ const id=G.r!=null&&(G.step==='in'||G.step==='out')?H[gNow()][0]:last()&&G.r==null?last().b:null;return{lv:id?LV(id):0,fade:0,up:1}}
 function boardTxt(){const u=run1;$('board').textContent=u.k>=u.n?`Tiba di ${u.names[u.n]}`:`${u.names[u.k]} → ${u.names[u.k+1]} (${u.r.c==='MRT'||u.r.c==='LRT'?'stasiun':'halte'} ${u.ix[u.k+1]+1} dari ${u.N})${LV(u.ids[u.k])!==LV(u.ids[u.k+1])?(LV(u.ids[u.k])>0?', masuk terowongan':', naik ke jalur layang'):''}`}
 function ride(L,li=0){if(!L.length)return;cancel();hush();prep();G={step:'ride'};game();if(calm){finish();return}run1={q:L.slice(),li:li-1};beep([[523,.08],[659,.08],[784,.14]]);nextLeg();scrollTo({top:0})}
 function nextLeg(){const l=run1.q.shift();if(!l){finish();return}const s=seg(l),all=s?s.v[1].slice(s.i,s.j+1).map(g=>H[g][1]):[hn(l.a),hn(l.b)],N=all.length,lvs=s?s.v[1].slice(s.i,s.j+1).map(g=>LV(H[g][0])):[0,0],cr=lvs.findIndex((x,q)=>q&&x!==lvs[q-1]),m0=Math.min(4,N),ix=cr>0?[...new Set([0,cr-1,cr,N-1])]:Array.from({length:m0},(_,q)=>Math.round(q*(N-1)/(m0-1))),m=ix.length,names=ix.map(q=>all[q]),n=m-1;run1.cx=cr>0?ix.indexOf(cr-1):-1;run1.li++;run1.ids=s?ix.map(q=>H[s.v[1][s.i+q]][0]):[l.a,l.b];Object.assign(run1,{r:RI[l.r],names,ix,N,n,p:0,k:0,wait:250,per:700});say(`${rn(RI[l.r])} berangkat dari ${names[0]}!`);boardTxt()}
@@ -439,7 +475,7 @@ function make3(){const X=THREE,cv3=document.createElement('canvas');cv3.id='c3';
   dash.forEach((o,i)=>o.position.x=((i*6-S)%120+120)%120-60);ties.forEach((o,i)=>o.position.x=((i*2-S)%108+108)%108-54);
   for(const c of cars){c.g.visible=!un;c.x-=(calm?0:c.v*dt/1000)+ds;c.g.position.x=((c.x%110)+110)%110-55}
   veh.position.y=hi+(kd==='rail'?.2:0)+(mv?Math.abs(Math.sin(t/70))*.05:Math.sin(t/300)*.015);veh.position.z=kd==='rail'?0:-.6;veh.position.x=kd==='rail'?1.5:0;veh.userData.wh.forEach(o=>o.rotation.y-=ds*1.8);
-  const n=u?u.n:0,c0=u?Math.max(0,Math.min(n-1,Math.floor(u.p))):0;halt.forEach((a,q)=>{const k=c0+q;a.g.visible=k<=n;if(k>n)return;const nm=u?u.names[k]:G.step==='in'||G.step==='out'?(G.i!=null?H[RI[G.r].v[G.v][1][G.i]][1]:r.n):last()?hn(last().b):'Halo, Jakarta!';if(a.k!==nm){a.k=nm;a.s.material.map?.dispose();a.s.material.map=text(nm,512,80,'#fff','#14285f',50);a.s.material.needsUpdate=true}a.g.position.x=k*sp-S;a.g.position.y=hi;a.leg.forEach(o=>o.visible=hi>0);a.ro[0].material=mat(kd==='rail'?r.w:'#e8362c');a.ro[1].material=mat(kd==='rail'?shade(r.w,1.35):'#ff6a5e');a.ppl.forEach((p,i)=>{p.visible=!(u&&k<=u.p+.02&&i>0);p.position.y=.7+Math.abs(Math.sin(t/260+i))*.06})});
+  const n=u?u.n:0,c0=u?Math.max(0,Math.min(n-1,Math.floor(u.p))):0;halt.forEach((a,q)=>{const k=c0+q;a.g.visible=k<=n;if(k>n)return;const nm=u?u.names[k]:G.step==='in'||G.step==='out'?(G.i!=null?H[gNow()][1]:r.n):last()?hn(last().b):'Halo, Jakarta!';if(a.k!==nm){a.k=nm;a.s.material.map?.dispose();a.s.material.map=text(nm,512,80,'#fff','#14285f',50);a.s.material.needsUpdate=true}a.g.position.x=k*sp-S;a.g.position.y=hi;a.leg.forEach(o=>o.visible=hi>0);a.ro[0].material=mat(kd==='rail'?r.w:'#e8362c');a.ro[1].material=mat(kd==='rail'?shade(r.w,1.35):'#ff6a5e');a.ppl.forEach((p,i)=>{p.visible=!(u&&k<=u.p+.02&&i>0);p.position.y=.7+Math.abs(Math.sin(t/260+i))*.06})});
   const nr=w/h<1.7,zz=(nr?25:21)+(kd==='rail'?3:0),sw=calm?0:Math.sin(t/3800)*.8;cam.position.set(7+sw,8.2+hi*.72,zz+hi*.5);cam.lookAt(nr?0:-.5,2.5+hi*.72,-2);rd.render(sc,cam)}
  return{draw:draw3,thumb}}
 
