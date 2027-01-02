@@ -54,7 +54,9 @@ h1{position:absolute;top:14px;left:0;right:0;text-align:center;white-space:nowra
 #say{font-size:22px;font-weight:800;line-height:1.25}
 #steps{display:flex;gap:10px;list-style:none;padding:0;margin:0 0 12px}#steps li{flex:1;text-align:center;background:var(--soft);padding:5px;font-weight:800;border-radius:10px}#steps .on{background:var(--acc)}#steps .ok{background:#4cc268}
 #game{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-.chips{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 9px}.chips button{flex:none}.chips [aria-pressed=true],#pc [aria-pressed=true]{background:var(--acc)}
+.fl{border:3px solid var(--ink);border-radius:16px;background:#fff;margin:12px 0}.fl summary{padding:4px 14px;font-weight:800;list-style:none;justify-content:space-between;gap:10px}.fl summary::-webkit-details-marker{display:none}.fl summary::after{content:"";flex:none;width:11px;height:11px;border:solid var(--ink);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}.fl[open] summary::after{transform:translateY(3px) rotate(225deg)}.fl.on summary{background:var(--acc);border-radius:12px}.fl.on[open] summary{border-radius:12px 12px 0 0}
+.fb{padding:6px 14px 14px}.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 14px}.ck{display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer;color:var(--ink);font-size:17px;font-weight:700;line-height:1.2}.ck input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;min-height:0;padding:0;margin:0;border:3px solid var(--ink);border-radius:8px;background:#fff;box-shadow:none;display:grid;place-content:center;cursor:pointer}.ck input:checked{background:var(--c,var(--acc))}.ck input:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg)}.ck span{flex:1}.ck small{font-size:15px}.fb .act{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.fb .act button{padding:8px 4px;font-size:15px}.ck.dk{margin:4px 2px 10px;--c:#1f8a4c}
+#pc [aria-pressed=true]{background:var(--acc)}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;padding:2px 2px 8px}
 .card{display:flex;align-items:center;gap:12px;text-align:left;padding:10px;line-height:1.2}.card>span{flex:1}.card b{display:block;margin-top:5px}.card img{width:104px;flex:none;object-fit:contain}
 .card:hover img{animation:hop .5s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-5px)}}
@@ -96,12 +98,12 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
 <div data-mode="susun"><div class="box"><ol id="steps"></ol><p id="say" aria-live="polite"></p><div id="game"></div></div>
 <div class="box" id="plan"><h2>Perjalananmu</h2><div class="first"><label for="start">Jam tap in pertama</label><input type="time" id="start"></div><div id="legs"></div><div class="act" style="margin-top:16px"><button id="rev">Balik arah</button><button id="undo">Urungkan</button><button id="save">Simpan</button></div><p class="m" id="lm" role="status" style="margin-top:8px"></p></div></div>
 <div data-mode="auto" hidden><div class="box"><h2>Carikan rute</h2><div class="od"><div><div><span class="lb">Dari</span><button class="sel" id="from"></button></div><div><span class="lb">Ke</span><button class="sel" id="to"></button></div></div><button id="swap" aria-label="Tukar asal dan tujuan">⇅</button></div>
-<div class="act"><button class="go" id="go">Cari rute</button></div><p class="m" id="msg" role="status" style="margin-top:10px">Pilih asal dan tujuan. Hasilnya masih bisa kamu ubah dan tambah transit sendiri.</p><div id="res"></div></div></div>
+<div id="fa2"></div><div class="act"><button class="go" id="go">Cari rute</button></div><p class="m" id="msg" role="status" style="margin-top:10px">Pilih asal dan tujuan. Hasilnya masih bisa kamu ubah dan tambah transit sendiri.</p><div id="res"></div></div></div>
 <div data-mode="contoh" hidden><div class="box"><h2>Contoh perjalanan</h2><p class="m" style="margin-top:4px">Ketuk satu untuk langsung melihat perjalanannya.</p><div id="pre"></div></div></div>
 <div data-mode="simpan" hidden><div class="box"><h2>Perjalanan tersimpan</h2><p class="m" id="nosave" style="margin-top:8px">Belum ada. Susun perjalanan, lalu ketuk Simpan.</p><div id="saved"></div></div></div></section>
 <section class="pane w" data-pane="struk" id="resi" hidden><p class="box" id="kosong">Belum ada perjalanan. Susun dulu di Cari, nanti rinciannya muncul di sini.</p>
 <div id="paper"><h2>Struk perjalanan</h2><div class="big" id="total"></div><p id="why"></p><div id="map" aria-label="Urutan perjalanan"></div><ul id="taps"></ul><div id="wins"></div><h3>Tarif baru dan lama</h3><div id="cmp"></div><h3>Kalau rutin pulang-pergi</h3><div id="mon"></div></div><div class="act" id="fa" style="margin-top:20px"><button class="go big1" id="foto">Simpan foto struk</button></div><p class="m" id="fm" role="status"></p></section>
-<section class="pane w" data-pane="info" hidden><div class="box rules"><p class="m"><b>Versi 1.9</b>, 1 Januari 2027. Bug Fix.</p><h2>Aturan yang dipakai</h2><ul>
+<section class="pane w" data-pane="info" hidden><div class="box rules"><p class="m"><b>Versi 2.0</b>, 2 Januari 2027. Filter jenis layanan: centang Transjakarta BRT, Non-BRT, Transjabodetabek, Mikrotrans, MRT, LRT, Royaltrans, dan bus wisata.</p><h2>Aturan yang dipakai</h2><ul>
 <li>Transjakarta Rp5.000 per 3 jam, termasuk pindah BRT, non-BRT, dan Mikrotrans.</li>
 <li>Mikrotrans saja Rp2.000. Lanjut ke Transjakarta tambah Rp3.000.</li>
 <li>Transjabodetabek Rp10.000 per 3 jam, termasuk lanjutan bus Transjakarta dan Mikrotrans.</li>
@@ -114,7 +116,7 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
 <li>Tarif MRT serta jarak antarstasiun MRT dan LRT memakai tabel resmi JakLingko. Waktu tempuh dan jeda keretanya perkiraan.</li>
 <li>Pencari rute memperkirakan waktu tunggu dari jeda bus dan tidak memeriksa jam operasi atau hari layanan.</li>
 <li>Batas 3 jam dihitung dari tap in pertama. FAQ JakLingko menyebut tap in di satu bagian dan tap out di bagian lain.</li>
-<li>Royaltrans (Rp20.000 atau Rp35.000), SH1 (Rp5.000), SH2 (Rp15.000), dan bus wisata (gratis) dihitung terpisah, dan tidak ikut di pencari rute.</li>
+<li>Royaltrans (Rp20.000 atau Rp35.000), SH1 (Rp5.000), SH2 (Rp15.000), dan bus wisata (gratis) dihitung terpisah. Di Carikan rute, centang dulu Royaltrans atau Bus wisata kalau mau diikutkan.</li>
 <li>LRT Jabodebek tidak termasuk, karena bukan milik Jakarta. Yang dihitung di sini LRT Jakarta, Kelapa Gading sampai Manggarai.</li>
 <li>KRL juga tidak termasuk.</li>
 </ul><p class="m" style="margin-top:12px">Berdasarkan aturan JakLingko dan pemberitaan Pergub 31/2026, Desember 2026. Ini bukan kalkulator resmi. Cek hasilnya di <a href="https://jaklingkoindonesia.co.id/simulasi-tarif" style="color:inherit">simulasi tarif resmi JakLingko</a>.</p></div></section>
@@ -183,9 +185,9 @@ function search(A,B,ok){const n=H.length,INF=1e9;let prev=new Float64Array(n).fi
    if(!bad)out.push({legs,t:Math.round(goal)})}
   prev=cur}
  return out}
-function find(A,B){const free=r=>r.f==null,rail=r=>r.c==='MRT'||r.c==='LRT';
- const runs=[free,r=>free(r)&&!rail(r),r=>free(r)&&!rail(r)&&r.c!=='Transjabodetabek',r=>rail(r)||r.c==='BRT',r=>r.c==='BRT',r=>r.c==='BRT'||r.c==='Non-BRT',r=>free(r)&&r.c!=='Transjabodetabek',r=>r.c==='Mikrotrans'];
- const seen={},L=[];for(const ok of runs)for(const o of search(A,B,ok)){o.legs.forEach((l,i)=>{if(i){const p=o.legs[i-1],w=p.b===l.a?0:Math.ceil(far(HI[p.b],HI[l.a])*1.3/4.5*60)+1;const s=seg(l);l.tm=Math.round(w+(s?wt(s.v):5))}});
+function find(A,B){const on=r=>FL.a.has(r.c),rail=r=>r.c==='MRT'||r.c==='LRT';
+ const runs=[r=>true,r=>r.f==null,r=>r.f==null&&!rail(r),r=>!rail(r),r=>!rail(r)&&r.c!=='Transjabodetabek',r=>rail(r)||r.c==='BRT',r=>r.c==='BRT',r=>r.c==='BRT'||r.c==='Non-BRT',r=>r.c!=='Transjabodetabek',r=>r.c==='Mikrotrans'];
+ const seen={},L=[];for(const ok of runs)for(const o of search(A,B,r=>on(r)&&ok(r))){o.legs.forEach((l,i)=>{if(i){const p=o.legs[i-1],w=p.b===l.a?0:Math.ceil(far(HI[p.b],HI[l.a])*1.3/4.5*60)+1;const s=seg(l);l.tm=Math.round(w+(s?wt(s.v):5))}});
   const k=o.legs.map(l=>l.r).join('>');if(seen[k])continue;seen[k]=1;const c=calc({start:st.start,legs:o.legs});o.f=c.total;o.w=o.legs.length;L.push(o)}
  if(!L.length)return L;const f=Math.min(...L.map(o=>o.t));
  return L.filter(o=>o.t<=f*1.7+20).sort((a,b)=>a.f-b.f||a.t-b.t).slice(0,8)}
@@ -232,8 +234,8 @@ let res=[];
 function drawRes(){const mf=Math.min(...res.map(o=>o.f)),mt=Math.min(...res.map(o=>o.t)),mw=Math.min(...res.map(o=>o.w));let a=0,b=0,c=0;
  $('res').innerHTML=res.map((o,i)=>{const t=[];if(o.f===mf&&!a++)t.push('Termurah');if(o.t===mt&&!b++)t.push('Tercepat');if(o.w===mw&&!c++)t.push('Transit paling sedikit');
  return`<button class="opt" data-o="${i}"><span class="ot"><b>${rp(o.f)}</b><span>${o.t} menit, ${o.w>1?o.w-1+' transit':'langsung'}</span></span><span class="ob">${o.legs.map((l,j)=>`${j?'<i>→</i>':''}${badge(RI[l.r])}`).join('')}</span><small>${esc(o.legs.map(l=>hn(l.a)).join(' → ')+' → '+hn(o.legs[o.legs.length-1].b))}</small>${t.map(x=>`<span class="best">${x}</span>`).join(' ')}</button>`}).join('')}
-function run(){if(!st.from||!st.to){$('msg').textContent='Pilih halte asal dan tujuan dulu.';return}if(st.from===st.to){$('msg').textContent='Asal dan tujuannya sama.';return}
- $('msg').textContent='Mencari rute…';$('res').innerHTML='';setTimeout(()=>{res=find(HI[st.from],HI[st.to]);$('msg').textContent=res.length?'Ketuk pilihan untuk melihat rinciannya.':'Belum ada rute dengan maksimal 3 transit. Coba halte lain di dekatnya.';drawRes()},30)}
+function run(){if(!FL.a.size){$('res').innerHTML='';$('msg').textContent='Centang minimal satu jenis di filter.';return}if(!st.from||!st.to){$('msg').textContent='Pilih halte asal dan tujuan dulu.';return}if(st.from===st.to){$('msg').textContent='Asal dan tujuannya sama.';return}
+ $('msg').textContent='Mencari rute…';$('res').innerHTML='';setTimeout(()=>{res=find(HI[st.from],HI[st.to]);$('msg').textContent=res.length?'Ketuk pilihan untuk melihat rinciannya.':FL.a.size<FD.a.length?'Belum ada rute dengan jenis yang kamu centang. Coba centang jenis lain.':'Belum ada rute dengan maksimal 3 transit. Coba halte lain di dekatnya.';drawRes()},30)}
 $('from').onclick=()=>pickStop('Dari mana',v=>{st.from=v;draw();if(st.to)run()});$('to').onclick=()=>pickStop('Mau ke mana',v=>{st.to=v;draw();if(st.from)run()});
 $('swap').onclick=()=>{[st.from,st.to]=[st.to,st.from];draw();run()};$('go').onclick=run;
 $('res').onclick=e=>{const b=e.target.closest('button');if(!b)return;mark();st.legs=cp(res[b.dataset.o].legs);draw();build();ride(st.legs)};
@@ -273,10 +275,23 @@ function drawEx(){EL=[];$('pre').innerHTML=EX.map(([c,L])=>`<h3>${c}</h3><div cl
 $('pre').onclick=e=>{const i=e.target.closest('button')?.dataset.p;if(i!=null){mark();st.legs=cp(EL[i]);draw();build();ride(st.legs)}};
 function boot(d){let s=valid(d)?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('simtarif3'))}catch(e){}
  st=valid(s)?s:{legs:[]};st.start||='07:00';st.days||=22;st.saved=(st.saved||[]).filter(valid);
- drawEx();document.body.classList.remove('load');draw();newGame();idle();build();scene();start3()}
+ $('fa2').innerHTML=filt('a');fsync();drawEx();document.body.classList.remove('load');draw();newGame();idle();build();scene();start3()}
+
+/* ===== filter jenis layanan: daftar centang untuk Susun sendiri (s) dan Carikan rute (a) ===== */
+const KT=[['BRT','Transjakarta BRT','#d92b22'],['Non-BRT','Transjakarta Non-BRT','#1763d6'],['Transjabodetabek','Transjabodetabek','#7a3fb0'],['Mikrotrans','Mikrotrans','#0d7fa8'],['MRT','MRT Jakarta','#0a4ea2'],['LRT','LRT Jakarta','#c94510'],['Royaltrans','Royaltrans','#5a4630'],['Wisata','Bus wisata','#1f8a4c']];
+const FD={s:KT.map(k=>k[0]),a:KT.map(k=>k[0]).filter(k=>k!=='Royaltrans'&&k!=='Wisata')},FL={s:new Set(FD.s),a:new Set(FD.a)},FO={s:false,a:false};
+try{const o=JSON.parse(localStorage.getItem('simtarif-filter'));for(const k of['s','a'])if(Array.isArray(o?.[k])){const v=o[k].filter(x=>FD.s.includes(x));if(v.length)FL[k]=new Set(v)}}catch(e){}
+const fsum=k=>{const n=FL[k].size;return'Filter: '+(n===8?'semua jenis':n===0?'belum ada yang dicentang':n<=2?KT.filter(x=>FL[k].has(x[0])).map(x=>x[1]).join(', '):n+' dari 8 jenis')};
+function filt(k){const n={};R.forEach(r=>n[r.c]=(n[r.c]||0)+1);return`<details class="fl" data-fl="${k}"${FO[k]?' open':''}><summary></summary><div class="fb"><div class="fg">${KT.map(([c,t,w])=>`<label class="ck" style="--c:${w}"><input type="checkbox" data-f="${c}"><span>${t}</span><small>${n[c]||0} rute</small></label>`).join('')}</div><div class="act"><button type="button" data-fa="1">Centang semua</button><button type="button" data-fa="0">Kosongkan</button></div></div></details>`}
+function fsync(){document.querySelectorAll('[data-fl]').forEach(d=>{const k=d.dataset.fl;d.querySelector('summary').textContent=fsum(k);d.classList.toggle('on',FL[k].size<8);d.querySelectorAll('[data-f]').forEach(i=>i.checked=FL[k].has(i.dataset.f))})}
+let ft=0;
+function fchg(k){try{localStorage.setItem('simtarif-filter',JSON.stringify({s:[...FL.s],a:[...FL.a]}))}catch(e){}beep([[440,.05]]);fsync();if(k==='s'){lim=40;if($('cards'))cards()}else if(st.from&&st.to){clearTimeout(ft);ft=setTimeout(run,450)}}
+document.addEventListener('change',e=>{const c=e.target.dataset?.f;if(!c)return;const k=e.target.closest('[data-fl]').dataset.fl;FL[k][e.target.checked?'add':'delete'](c);fchg(k)});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-fa]');if(!b)return;const k=b.closest('[data-fl]')?.dataset.fl||b.dataset.k;FL[k]=new Set(b.dataset.fa==='1'?FD.s:[]);fchg(k)});
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.fl;if(k)FO[k]=e.target.open},true);
 
 /* ===== gim pixel ===== */
-let G={step:'route'},cat='',lim=40,snd=true,AC=null;
+let G={step:'route'},dekat=false,lim=40,snd=true,AC=null;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function beep(seq){if(!snd)return;try{AC||=new(window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;for(const[f,d]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}}
 let kc=null,ks=null;
@@ -305,9 +320,9 @@ const steps=()=>{const n={cut:0,route:0,in:1,out:2,ride:3,done:3}[G.step];$('ste
 function nearOn(r,g){let m=.6,o=null;const N=x=>H[x][1].replace(/^St\. (MRT|LRT) /,'').toLowerCase();r.v.forEach((v,k)=>v[1].slice(0,-1).forEach((x,i)=>{const f=far(x,g),d=x===g?-1:f<.8&&N(x)===N(g)?f-.6:f;if(d<m){m=d;o=[k,i]}}));return o}
 function game(){steps();const B=$('game');
  if(G.step==='cut'){const l=st.legs[G.i],q=seg(l);say(`Turun di halte mana untuk transit dari ${rn(RI[l.r])}?`);B.innerHTML=`<ol id="track" style="--c:${RI[l.r].w}">${q.v[1].slice(q.i,q.j+1).map((g,k,A)=>`<li class="${k?k===A.length-1?'b':'mid':'a'}"><button data-cb="${H[g][0]}"${k?'':' disabled'}><i></i><span>${esc(H[g][1])}</span></button></li>`).join('')}</ol><div class="act"><button id="gx">Batal</button></div>`}
- else if(G.step==='route'){const p=here();say(p?`Transit di ${hn(p.b)}. Lanjut naik rute apa? Bebas pilih.`:'Mau naik apa hari ini? Pilih rutemu!');cat='';lim=40;
-  B.innerHTML=`<input id="gq" type="search" autocomplete="off" placeholder="Kode atau nama, misalnya 6A" aria-label="Cari rute"><div class="chips" id="gc">${[['','Semua'],...(p?[['dekat','Lewat dekat sini']]:[]),...(['BRT','MRT','LRT','Mikrotrans','Non-BRT','Transjabodetabek','Royaltrans','Wisata'].map(c=>[c,c]))].map(([v,t])=>`<button data-c="${v}">${t}</button>`).join('')}</div><div id="cards"></div>${p?'<div class="act"><button id="gx">Batal transit</button></div>':''}`;
-  $('gq').oninput=()=>{lim=40;if($('gq').value&&cat==='dekat')cat='';cards()};cards()}
+ else if(G.step==='route'){const p=here();say(p?`Transit di ${hn(p.b)}. Lanjut naik rute apa? Bebas pilih.`:'Mau naik apa hari ini? Pilih rutemu!');dekat=false;lim=40;
+  B.innerHTML=`<input id="gq" type="search" autocomplete="off" placeholder="Kode atau nama, misalnya 6A" aria-label="Cari rute">${filt('s')}${p?'<label class="ck dk"><input type="checkbox" id="gd"><span>Hanya rute yang lewat dekat sini</span></label>':''}<div id="cards"></div>${p?'<div class="act"><button id="gx">Batal transit</button></div>':''}`;
+  fsync();if(p)$('gd').onchange=e=>{dekat=e.target.checked;lim=40;beep([[440,.05]]);cards()};$('gq').oninput=()=>{lim=40;cards()};cards()}
  else if(G.step==='in'||G.step==='out'){const r=RI[G.r],v=r.v[G.v],out=G.step==='out';
   say(out?(G.j==null?`Naik di ${H[v[1][G.i]][1]}. Turun di mana?`:'Siap berangkat?'):`${rn(r)}. Naik dari halte mana?`);
   B.innerHTML=`<div class="now">${img(r)}<span>${badge(r)} <b>${esc(r.n)}</b></span><button id="gb">Ganti</button></div>${r.v.length>1?`<label for="gv">Arah dan pola perjalanan</label><select id="gv">${r.v.map((x,k)=>`<option value="${k}"${k===G.v?' selected':''}>${esc((H[x[1][0]][1])+' → '+x[0].replace(/^Arah /,''))} (${x[1].length} halte)</option>`).join('')}</select>`:''}
@@ -320,12 +335,10 @@ function goBox(){if(G.step!=='out'||G.j==null)return'';const r=RI[G.r],v=r.v[G.v
  return`<div class="depart"><p><b>${G.j-G.i} halte, ${Math.round(s.d/100)} km, sekitar ${Math.max(1,s.m)} menit</b><br>${b>=a?'Ongkos tambah '+rp(b-a):'Ongkos turun '+rp(a-b)}</p><button class="go" id="gg">Berangkat!</button></div>`}
 function mkLeg(){const v=RI[G.r].v[G.v],l={r:G.r,a:H[v[1][G.i]][0],b:H[v[1][G.j]][0],km:null,min:null,tm:5},p=here();if(p)l.tm=Math.round(walk(p.b,l.a)+wt(v));return l}
 function cards(){const q=$('gq').value.toLowerCase().trim(),w=q.split(/\s+/).filter(Boolean),p=here();
- let L=R.filter(r=>w.every(z=>r.k.includes(z))&&(cat===''||(cat==='dekat'?nearOn(r,HI[p.b]):r.c===cat)));if(q)L=L.map(r=>[r.s.toLowerCase()===q?0:r.s.toLowerCase().startsWith(q)?1:2,r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
- $('cards').innerHTML=L.slice(0,lim).map(r=>`<button class="card" data-r="${esc(r.id)}">${img(r)}<span>${badge(r)}<b>${esc(r.n)}</b>${r.o?`<small>Dulu ${r.o}, sekarang tarif Rp5.000</small>`:''}</span></button>`).join('')+(L.length>lim?`<button class="card more" id="gm">Tampilkan ${L.length-lim} rute lagi</button>`:'')||'<p>Tidak ada rute yang cocok.</p>';
- [...$('gc').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cat))}
+ const A=R.filter(r=>w.every(z=>r.k.includes(z))&&(!dekat||!p||nearOn(r,HI[p.b])));let L=A.filter(r=>FL.s.has(r.c));const hid=A.length-L.length;if(q)L=L.map(r=>[r.s.toLowerCase()===q?0:r.s.toLowerCase().startsWith(q)?1:2,r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ $('cards').innerHTML=(L.slice(0,lim).map(r=>`<button class="card" data-r="${esc(r.id)}">${img(r)}<span>${badge(r)}<b>${esc(r.n)}</b>${r.o?`<small>Dulu ${r.o}, sekarang tarif Rp5.000</small>`:''}</span></button>`).join('')+(L.length>lim?`<button class="card more" id="gm">Tampilkan ${L.length-lim} rute lagi</button>`:'')||(hid?'':'<p>Tidak ada rute yang cocok.</p>'))+(hid&&(!L.length||q)?`<div><p>${L.length?'':'Tidak ada rute yang cocok. '}${hid} rute disembunyikan filter.</p><button type="button" data-fa="1" data-k="s" style="margin-top:8px">Tampilkan semua jenis</button></div>`:'');}
 $('game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id,D=b.dataset;
- if(D.c!=null){cat=D.c;lim=40;beep([[440,.05]]);cards()}
- else if(id==='gm'){lim+=80;cards()}
+ if(id==='gm'){lim+=80;cards()}
  else if(D.r!=null){const r=RI[D.r],p=here();beep([[440,.07],[660,.09]]);G={step:'in',r:D.r,v:0,i:null,j:null,at:G.at,cut:G.cut};if(p){const o=nearOn(r,HI[p.b]);if(o){[G.v,G.i]=o;G.step='out'}}game();$('play').scrollIntoView({block:'start'})}
  else if(D.k!=null){const k=+D.k;if(G.step==='in'){G.i=k;G.step='out';beep([[523,.07],[784,.1]])}else if(k===G.i){G.step='in';G.i=G.j=null;beep([[330,.07]])}else{G.j=k;beep([[587,.07]])}const y=$('track').scrollTop;game();if(G.j!=null)$('track').scrollTop=y}
  else if(id==='gb'){G={step:'route',at:G.at,cut:G.cut};game()}

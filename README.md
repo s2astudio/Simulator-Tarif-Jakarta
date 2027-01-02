@@ -2,6 +2,8 @@
 
 Gim web semi 3D untuk menghitung ongkos Transjakarta, Mikrotrans, Transjabodetabek, MRT, dan LRT Jakarta dengan tarif yang berlaku mulai 2 Januari 2027.
 
+Versi 2.0: daftar rute dan pencari rute bisa disaring dengan centang per jenis layanan.
+
 Situs statis, tanpa database. Cukup aktifkan GitHub Pages dari branch `main`, folder `/ (root)`.
 
 - `index.html`: halaman dan seluruh logika
